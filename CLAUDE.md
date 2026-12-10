@@ -17,6 +17,8 @@ Use the `product-knowledge` MCP tools, not memory, and not the PDFs (one guide i
 
 - Add or update documents: `uv run --no-sync kb sync <name> --preview`, then without `--preview`. No restart is needed.
 - Documentation on the web: `kb add <name> <url>` shows what is there. **Never add `--yes` without asking the user.**
+- Each knowledge base is synced on one computer only, today Windows. **On a Mac, do not sync without asking the user**: it
+  would then refuse packages (`docs/TWO-COMPUTERS.md`).
 - **Never pass `--accept-removals` or `--accept-lower-quality` without asking the user.**
 - On Windows, while Claude Code is open, always use `uv run --no-sync`. Never run `uv sync` or plain `uv run`: they can
   break the running server. If `kb` is not found, use `python -m knowledge_engine.interfaces.cli` in its place.

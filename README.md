@@ -15,17 +15,25 @@ One engine serves any number of **knowledge bases**, one per product. Today:
 | To | Do |
 |---|---|
 | **Ask** | Open Claude Code in this folder and ask, naming the product: *"In Informatica, how do I set up a proxy for the Secure Agent?"* |
-| **Update documents** | Put the files in `knowledge-bases/informatica/documents/`, then say *"Sync Informatica"* |
-| **Update MuleSoft** | Say *"Sync MuleSoft"*. It takes at least 5 minutes |
+| **Update documents** * | Put the files in `knowledge-bases/informatica/documents/`, then say *"Sync Informatica"* |
+| **Update MuleSoft** * | Say *"Sync MuleSoft"*. It takes at least 5 minutes |
 | **Add a product** | Say *"Create a knowledge base for …, from this folder / this address"* |
 | **Undo** | Say *"Roll Informatica back"* |
 | **Check** | Say *"Are the knowledge bases healthy?"* |
+
+* If you use two computers, only on the one that syncs: [Windows and Mac](docs/TWO-COMPUTERS.md).
 
 Each is also a command, such as `uv run --no-sync kb sync informatica`. The [user guide](docs/USER-GUIDE.md) has them all.
 
 ## Install
 
-Windows 11, or a Mac with Apple silicon and macOS 14 or later. You need [uv](https://docs.astral.sh/uv/),
+| Computer | Follow |
+|---|---|
+| **Mac** (Apple silicon, macOS 14 or later) | [Set up the Mac](docs/TWO-COMPUTERS.md#set-up-the-mac), step by step |
+| **Windows 11** | The steps below |
+| Others | Not supported: [platform limits](docs/KNOWN-ISSUES.md#platforms) |
+
+The repository is private: sign in to GitHub when asked. You need [uv](https://docs.astral.sh/uv/),
 [Git](https://git-scm.com/) and [Claude Code](https://claude.com/claude-code).
 
 ```
@@ -47,7 +55,7 @@ The first time you open Claude Code here, approve the `product-knowledge` server
 | Document | For |
 |---|---|
 | [User guide](docs/USER-GUIDE.md) | Everyday tasks |
-| [Windows and Mac](docs/TWO-COMPUTERS.md) | Setting up a Mac, and using both |
+| [Windows and Mac](docs/TWO-COMPUTERS.md) | Setting up a Mac, bringing knowledge bases over, and switching between both |
 | [Troubleshooting](docs/TROUBLESHOOTING.md) | What messages mean and what to do |
 | [Integration guide](docs/INTEGRATION-GUIDE.md) | Using the knowledge in other projects |
 | [MCP reference](docs/MCP-REFERENCE.md) | The tools an assistant uses |

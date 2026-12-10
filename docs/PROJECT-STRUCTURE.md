@@ -9,7 +9,7 @@ Every file has one place. If you add, move or remove something, update this page
 | `docs/planning/` | The assessment and the approved plan. Records of decisions, not of how things work now | yes |
 | `knowledge-bases/` | One folder per product | partly, see below |
 | `src/knowledge_engine/` | The engine. Nothing about any product. Layout: [DEVELOPMENT.md](DEVELOPMENT.md) | yes |
-| `tests/` | `unit`, `integration`, `acceptance` | yes |
+| `tests/` | `unit`, `integration`, `acceptance`; `exchange.py` for the tests between computers | yes |
 | `models/` | The embedding model; restored with `kb fetch-model` | only its README |
 | `patches/` | Fixes prepared for other projects, waiting to be installed there | yes |
 | `.github/` | The tests on other computers, started by hand | yes |
@@ -31,8 +31,8 @@ knowledge-bases/<name>/
   sync-state.json       what the last sync learned; may be deleted
 ```
 
-`kb create` makes this layout. One with only web sources has `downloads/` instead of `documents/`. One installed from a package has the same, without `documents/` and
-`evaluation.jsonl`. A source may also be a folder elsewhere on the computer. Informatica additionally has
+`kb create` makes this layout. One with only web sources has `downloads/` instead of `documents/`. One
+installed from a package has the same, without `documents/` and `evaluation.jsonl`. A source may also be a folder elsewhere on the computer. Informatica additionally has
 `passage-id-map.json` [Git]: the passage numbers of the first engine and what they are now.
 
 ## Transitional

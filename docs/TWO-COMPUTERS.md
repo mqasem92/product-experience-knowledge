@@ -1,7 +1,7 @@
 # Using Windows and a Mac
 
 Nothing is rebuilt or downloaded again when you change computers. Each has its own copy of the engine and the knowledge
-bases, and works offline.
+bases, and works offline. What is tested and what does not work: [platforms](KNOWN-ISSUES.md#platforms).
 
 | What | How it gets to the other computer |
 |---|---|
@@ -70,6 +70,8 @@ Trust the folder and approve `product-knowledge`. `/mcp` must show it as connect
 
 The answers must cite PDF pages for Informatica and web addresses for MuleSoft.
 
+If something differs: [troubleshooting](TROUBLESHOOTING.md).
+
 **6. Check that Git sees no changes.** This must print nothing:
 
 ```
@@ -86,7 +88,8 @@ If nothing was synced, there is nothing to do. Just use the other computer.
 uv run --no-sync kb export informatica
 ```
 
-Bring the new file from `dist` to the Mac and install it, also while Claude Code is open:
+Bring the new file from `dist` to the Mac and install it, also while Claude Code is open. A damaged
+copy is recognized and refused.
 
 ```
 uv run --no-sync kb install ~/Downloads/informatica-v4.kb.zip
@@ -96,7 +99,8 @@ uv run --no-sync kb install ~/Downloads/informatica-v4.kb.zip
 
 ## Sync on the Mac instead
 
-Move the whole knowledge base, with its documents. Example for Informatica (about 250 MB); MuleSoft is the same.
+Move the whole knowledge base, with its documents. Example for Informatica (about 250 MB); MuleSoft is the same, but the
+sync in step 2 takes about 5 minutes.
 
 **1. On Windows**, with Claude Code closed, in the project folder:
 
@@ -104,7 +108,7 @@ Move the whole knowledge base, with its documents. Example for Informatica (abou
 tar -czf kb-informatica.tgz -C knowledge-bases informatica
 ```
 
-Bring the file to the Mac, then delete it on Windows.
+Bring the file to the Mac.
 
 **2. On the Mac**, with Claude Code closed, in the project folder:
 
@@ -116,16 +120,32 @@ uv run --no-sync kb sync informatica
 
 The last command must say *up to date*. Then `~/informatica-before` can be deleted.
 
-From now on sync Informatica only on the Mac. To move it back, do the same in the other direction. On Windows, move the
-old folder aside in step 2 with `Move-Item knowledge-bases\informatica ..\informatica-before`.
+**3. On Windows**, so that it takes packages from now on. This removes its index, not its documents. Close Claude Code,
+then in PowerShell, in the project folder:
+
+```powershell
+cd knowledge-bases\informatica
+Remove-Item -Recurse versions, current.json, sync-state.json
+cd ..\..
+Remove-Item kb-informatica.tgz
+```
+
+Make a package on the Mac with `kb export informatica`, and install it on Windows.
+
+From now on sync Informatica only on the Mac. To move it back, do the same in the other direction:
+
+| Step | On | Commands |
+|---|---|---|
+| 1 | Mac | `tar -czf kb-informatica.tgz -C knowledge-bases informatica` |
+| 2 | Windows | `Move-Item knowledge-bases\informatica ..\informatica-before`, then `tar -xzf $HOME\Downloads\kb-informatica.tgz -C knowledge-bases`, then sync |
+| 3 | Mac | `rm -rf knowledge-bases/informatica/{versions,current.json,sync-state.json}`, then install a package from Windows |
 
 ## Keep in mind
 
 - **Do not keep `knowledge-bases/` in iCloud, OneDrive or Dropbox.** They may copy an index while it is being written.
   Package files are fine there.
 - **If you synced on the wrong computer**, packages are refused there (*is maintained on this computer*). To take the other
-  computer's again, for example MuleSoft on the Mac: close Claude Code,
-  `rm -rf knowledge-bases/mulesoft/{versions,current.json,sync-state.json}`, and install the package.
+  computer's again, remove the index as in step 3 above, and install the package.
 - **Searches may differ slightly.** The two processors calculate a little differently. With the 113 answerable test
   questions, as many are answered in the top 5 on both.
 - On a Mac, start Claude Code from Terminal. Started otherwise, it may not find `uv`.

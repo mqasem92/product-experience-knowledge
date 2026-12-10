@@ -77,7 +77,7 @@ a failed or blocked install leaves the old version working, also on Windows with
 the new version at their next search. Three versions are kept.
 
 The result is an ordinary knowledge base with `"installed": true` in its `kb.json`, and no documents. It is updated by
-installing the next package, not by syncing.
+installing the next package, not by syncing. In a copy of this project from Git, the `kb.json` from Git stays as it is.
 
 ## Limits
 

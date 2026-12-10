@@ -121,7 +121,8 @@ A new kind of source is one module in `sources/`; a new file format is one modul
 `lifecycle/packages.py`. A package is one index version and a manifest, in a ZIP file
 ([specification](PACKAGE-FORMAT.md)). Installing adds a version exactly as a sync does, so everything above about
 versions holds for it too. A knowledge base is either **maintained** here, with sources, or **installed** here, from
-packages, never both: otherwise two computers would each make their own "version 4".
+packages, never both: otherwise two computers would each make their own "version 4". In a copy of the project on a second computer,
+it counts as installed until it is synced there.
 
 ## The index file (schema 2)
 

@@ -9,7 +9,7 @@ Start with `uv run --no-sync kb doctor`.
 | `is password-protected` | Save a copy without the password |
 | `is not UTF-8 text` | Open the Markdown file in an editor and save it as UTF-8 |
 | `cannot be opened` | Close the program that uses the file, and sync again |
-| `folder not found` | Reconnect the drive or restore the folder. Nothing was removed |
+| `folder not found` | Reconnect the drive or restore the folder. Nothing was removed. Normal if the documents are on your other computer |
 | `could not be listed completely` | A zip or subfolder is damaged. Until you fix or remove it, documents you delete from that source stay searchable |
 | `could not be downloaded` | The site or the connection had a problem. Earlier content stays searchable. Sync again later |
 | `robots.txt does not allow` | The site does not want programs to read that address. There is no way around it: look for another address, such as an `llms.txt` |
@@ -35,6 +35,6 @@ Start with `uv run --no-sync kb doctor`.
 | `Low relevance` | The documentation may not cover this. Rephrase with the product's own terms, or check that its documents are there |
 | `Access is denied` or `Failed to install` from uv | Claude Code is open. Close every session, run `uv sync`, and try again |
 | `the embedding model is not installed` | `uv run --no-sync kb fetch-model` |
-| Claude Code has no `product-knowledge` tools | Start Claude Code in the project folder and approve the server. Check with `claude mcp list`. If it failed: close Claude Code, run `uv sync`, and start again |
+| Claude Code has no `product-knowledge` tools | Start Claude Code in the project folder and approve the server. On a Mac, start it from Terminal. Check with `claude mcp list`. If it failed: close Claude Code, run `uv sync`, and start again |
 | Claude Code does not find a document you synced | Check that the sync reported it: `uv run --no-sync kb status <name>`. Then ask again, naming the product |
 | `kb` is not recognized, or `No module named …` | Close every Claude Code session and run `uv sync`. Needed once after installing or updating |
