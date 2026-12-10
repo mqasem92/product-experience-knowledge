@@ -1,0 +1,21 @@
+# Tests on a clean Mac and a clean Windows computer. Started by hand: GitHub > Actions > Platform check > Run workflow.
+# It uses no knowledge base: those are not in Git.
+name: Platform check
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uv run --no-sync kb fetch-model
+      - run: uv run --no-sync kb doctor
+      - run: uv run --no-sync python -m pytest -p no:cacheprovider -rs

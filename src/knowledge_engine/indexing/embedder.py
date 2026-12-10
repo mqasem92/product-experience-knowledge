@@ -31,7 +31,7 @@ class Embedder:
     def _model_path(self) -> Path:
         path = self.model_dir / _MODEL_FILE
         if not path.is_file():
-            raise KnowledgeError(f"the embedding model is not installed ({path})", "run: uv run kb fetch-model")
+            raise KnowledgeError(f"the embedding model is not installed ({path})", "run: uv run --no-sync kb fetch-model")
         return path
 
     @cached_property
