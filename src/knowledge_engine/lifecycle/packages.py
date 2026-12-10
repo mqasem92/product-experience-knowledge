@@ -196,6 +196,9 @@ def _check_index(index: Path, manifest: dict) -> None:
 
 
 # ------------------------------------------------------------------ install
+_REASON = "installed from a package"  # how a version says that it was not made on this computer
+
+
 def install(package: Path, home: Path, embedder: Embedder) -> Installed:
     """Install a knowledge base, or update the one that is there."""
     home.mkdir(parents=True, exist_ok=True)
@@ -217,7 +220,8 @@ def install(package: Path, home: Path, embedder: Embedder) -> Installed:
                                changed=before is None or before.number != number)
             try:
                 _go_live(kb, folder / _INDEX, manifest)
-                kb.save()  # last: until now a new one is not visible
+                if kb.installed:  # otherwise kb.json is from Git, and stays as it is there
+                    kb.save()  # last: until now a new one is not visible
             except OSError as e:
                 raise _failed(kb, number, e) from e
             kb.versions.clean_up(kb.keep_versions)
@@ -244,7 +248,8 @@ def _check_may_update(kb: KnowledgeBase, uid: str) -> None:
     if kb.uid != uid:
         raise KnowledgeError(f"the package is for another knowledge base that is also called {kb.id!r}; nothing was changed",
                              f"to use it instead, first move away the folder {kb.folder}")
-    if not kb.installed and kb.versions.current() is not None:
+    live = kb.versions.current()
+    if not kb.installed and live is not None and live.info().get("reason") != _REASON:
         raise KnowledgeError(f"{kb.id!r} is maintained on this computer, so it is not updated from packages",
                              f"to update it: kb sync {kb.id}\nto try the package: set KB_HOME to another folder")
 
@@ -267,7 +272,7 @@ def _go_live(kb: KnowledgeBase, index: Path, manifest: dict) -> None:
     with versions.candidate() as candidate:
         replace(index, candidate / _INDEX)
         content = manifest.get("content", {})
-        versions.publish(candidate, {"reason": "installed from a package",
+        versions.publish(candidate, {"reason": _REASON,
                                      **{k: content[k] for k in ("documents", "passages") if k in content}}, number)
 
 

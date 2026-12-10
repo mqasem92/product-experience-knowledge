@@ -1,5 +1,6 @@
-# Tests on a clean Mac and a clean Windows computer. Started by hand: GitHub > Actions > Platform check > Run workflow.
-# It uses no knowledge base: those are not in Git.
+# Tests on a clean Mac and a clean Windows computer, then exchanges knowledge bases between them.
+# Started by hand: GitHub > Actions > Platform check > Run workflow.
+# Uses invented documents only: real knowledge bases are not in Git and never uploaded.
 name: Platform check
 on: workflow_dispatch
 permissions:
@@ -15,7 +16,34 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v7
-      - run: uv sync --frozen
+      - run: uv sync
+      - run: git diff --exit-code
       - run: uv run --no-sync kb fetch-model
       - run: uv run --no-sync kb doctor
       - run: uv run --no-sync python -m pytest -p no:cacheprovider -rs
+      - run: uv run --no-sync python tests/exchange.py make made
+      - uses: actions/upload-artifact@v4
+        with:
+          name: made-on-${{ matrix.os }}
+          path: made
+          retention-days: 1
+  exchange:
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-15, from: windows-latest}
+          - {os: windows-latest, from: macos-15}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+      - uses: actions/download-artifact@v4
+        with:
+          name: made-on-${{ matrix.from }}
+          path: made
+      - run: uv sync
+      - run: uv run --no-sync kb fetch-model
+      - run: uv run --no-sync python tests/exchange.py use made

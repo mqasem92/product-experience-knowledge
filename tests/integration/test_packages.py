@@ -206,6 +206,24 @@ def test_restoring_the_index_of_one_that_is_maintained_here(author, away, out):
     assert live(away) == 1 and not kb.installed and kb.sources == author.sources
 
 
+def test_a_copy_of_the_project_is_updated_from_packages_until_it_syncs_itself(author, away, out, tmp_path):
+    (away / "garden").mkdir(parents=True)
+    config = (author.folder / "kb.json").read_bytes() + b"\n"  # as written by hand
+    (away / "garden" / "kb.json").write_bytes(config)
+    install(export(author, out), away)
+    publish(author, MORE)
+    install(export(author, out), away)
+    assert live(away) == 2 and (away / "garden" / "kb.json").read_bytes() == config  # no change for Git
+
+    (away / "garden" / "documents").mkdir()
+    (away / "garden" / "documents" / "ferns.md").write_text("# Ferns\n\nFerns grow in damp and dark corners of it.\n")
+    sync(knowledge_base.get("garden", away), EMBEDDER, accept_removals=True)
+    publish(author, MORE)
+    publish(author, MORE)
+    with pytest.raises(KnowledgeError, match="maintained on this computer"):
+        install(export(author, out), away)
+
+
 def test_an_installed_one_is_not_synced(author, away, out, tmp_path):
     install(export(author, out), away)
     kb = knowledge_base.get("garden", away)
