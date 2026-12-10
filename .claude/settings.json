@@ -1,0 +1,10 @@
+{
+  "enabledMcpjsonServers": ["informatica-docs"],
+  "permissions": {
+    "allow": [
+      "mcp__informatica-docs__search_docs",
+      "mcp__informatica-docs__read_chunk",
+      "mcp__informatica-docs__list_documents"
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "informatica-docs": {
+      "command": "uv",
+      "args": ["run", "--quiet", "--frozen", "--directory", "${CLAUDE_PROJECT_DIR:-.}", "rag-mcp"]
+    }
+  }
+}

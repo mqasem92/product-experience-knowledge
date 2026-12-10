@@ -1,0 +1,79 @@
+{"q": "ec2:CreateVolume permission for the master role", "type": "keyword", "doc": "CDIE_October2026_AdvancedClusters_en.pdf", "pages": [64, 65]}
+{"q": "How is data protected at rest and in transit on an AWS advanced cluster?", "type": "concept", "doc": "CDIE_October2026_AdvancedClusters_en.pdf", "pages": [136, 137]}
+{"q": "Google BigQuery connection Client ID Client Secret authentication type", "type": "keyword", "doc": "CDI_October2026_Connections_en.pdf", "pages": [329, 330]}
+{"q": "sapnwrfc.ini trace level values", "type": "keyword", "doc": "CDI_October2026_Connections_en.pdf", "pages": [757, 757]}
+{"q": "BAI2 cash management balance reporting data service", "type": "keyword", "doc": "DSRepo_April2026_DataServicesRepository_en.pdf", "pages": [11, 12]}
+{"q": "How can I speed up reading a delimited flat file source?", "type": "concept", "doc": "IICS_April2023_DataIntegrationPerformanceTuning_en.pdf", "pages": [21, 21]}
+{"q": "HTTPS server configuration properties for the File Integration Service", "type": "keyword", "doc": "IICS_April2026_FileTransfer_en.pdf", "pages": [16, 17]}
+{"q": "Which consumption meter counts rows read from database logs?", "type": "concept", "doc": "IICS_October2026_OrganizationAdministration_en.pdf", "pages": [35, 36]}
+{"q": "How do I make a connection property get its value from a secrets vault?", "type": "concept", "doc": "IICS_October2026_OrganizationAdministration_en.pdf", "pages": [85, 86]}
+{"q": "Where do I put the cluster installer when deploying an elastic runtime environment?", "type": "concept", "doc": "IICS_October2026_RuntimeEnvironments_en.pdf", "pages": [51, 51]}
+{"q": "Can I turn off individual microservices on an agent to troubleshoot?", "type": "concept", "doc": "IICS_October2026_RuntimeEnvironments_en.pdf", "pages": [118, 119]}
+{"q": "OSProfileScriptForTaskExecution", "type": "keyword", "doc": "IICS_October2026_SecureAgentServices_en.pdf", "pages": [40, 41]}
+{"q": "Process Server PostgreSQL cannot be managed by root user on Linux", "type": "concept", "doc": "IICS_October2026_SecureAgentServices_en.pdf", "pages": [93, 93]}
+{"q": "extra user attributes coming from SAML single sign-on", "type": "concept", "doc": "IICS_October2026_UserAdministration_en.pdf", "pages": [34, 35]}
+{"q": "Manage Billing privilege Data Integration-PayGo", "type": "keyword", "doc": "IICS_October2026_UserAdministration_en.pdf", "pages": [70, 70]}
+{"q": "download session logs for individual target objects of a replication task", "type": "concept", "doc": "CDI_October2025_Monitor_en.pdf", "pages": [44, 44]}
+{"q": "What does the rim colour of the circle mean in the objects progress of an application ingestion job?", "type": "concept", "doc": "CDI_October2025_Monitor_en.pdf", "pages": [106, 107], "alt": [["CMI_October2026_MonitoringDataIngestionAndReplicationJobs_en.pdf", 14, 15]]}
+{"q": "What can I do from the Data Governance and Catalog start page?", "type": "concept", "doc": "DGC_2026July_IntroductionAndGettingStarted_en.pdf", "pages": [9, 10]}
+{"q": "iam:AttachRolePolicy Databricks pushdown enforcement", "type": "keyword", "doc": "DGC_2026October_DataAccessManagement_en.pdf", "pages": [24, 25]}
+{"q": "replace the same input value with the same fake value every time when masking", "type": "concept", "doc": "DGC_2026October_DataAccessManagement_en.pdf", "pages": [61, 63]}
+{"q": "IBM Netezza catalog source", "type": "keyword", "doc": "DGC_2026October_UnderstandingTechnicalAssets_en.pdf", "pages": [27, 27]}
+{"q": "How does CLAIRE suggest a rule from the text I write for a rule template?", "type": "concept", "doc": "DGC_April2026_DataQualityForAssets_en.pdf", "pages": [22, 22]}
+{"q": "point the QuickLook browser extension to my organization POD URL", "type": "concept", "doc": "DGC_July2026_InformaticaQuickLookBrowserExtension_en.pdf", "pages": [7, 9]}
+{"q": "attribute groups in access policies", "type": "keyword", "doc": "DGC_July2026_MetadataAccessControlHandbook_en.pdf", "pages": [16, 17]}
+{"q": "dq rule with threshold result in good acceptable search query example", "type": "keyword", "doc": "DGC_October2026_AssetDiscovery_en.pdf", "pages": [41, 42]}
+{"q": "predefined relationship types between a System asset and a Business Area", "type": "concept", "doc": "DGC_October2026_AssetDiscovery_en.pdf", "pages": [122, 123]}
+{"q": "How do I document a data element that the catalog did not scan?", "type": "concept", "doc": "DGC_October2026_AssetManagement_en.pdf", "pages": [36, 37]}
+{"q": "approval process steps and stakeholders when someone modifies a governance asset", "type": "concept", "doc": "DGC_October2026_AssetManagement_en.pdf", "pages": [90, 90]}
+{"q": "View Data Classifications feature privilege on a data set", "type": "keyword", "doc": "DGC_October2026_AssetReference_en.pdf", "pages": [43, 44]}
+{"q": "bulk import template properties for Data Quality Rule Occurrence", "type": "keyword", "doc": "DGC_October2026_BulkImportAssets_en.pdf", "pages": [50, 51]}
+{"q": "push inherited stakeholders of a project down to child assets during bulk import", "type": "concept", "doc": "DGC_October2026_BulkImportAssets_en.pdf", "pages": [121, 122]}
+{"q": "restrict the rows a profile analyzes using conditions", "type": "concept", "doc": "DGC_October2026_DataProfilingForAssets_en.pdf", "pages": [11, 11]}
+{"q": "AI Model asset system attributes", "type": "keyword", "doc": "DGC_October2026_FoundationsOf(AI)Governance_en.pdf", "pages": [14, 15]}
+{"q": "Data Marketplace delivery templates ACTIVE Delivery Type", "type": "keyword", "doc": "DMP_July2026_BulkCreateItems_en.pdf", "pages": [18, 19]}
+{"q": "How do I ask for a new variant of an existing data collection?", "type": "concept", "doc": "DMP_July2026_WorkingWithDataCollections_en.pdf", "pages": [29, 30]}
+{"q": "who can tag users in comments on an order and what is in the consumer information section", "type": "concept", "doc": "DMP_July2026_WorkingWithDataCollections_en.pdf", "pages": [59, 60]}
+{"q": "Governance Owner role Approve or Reject Orders privilege", "type": "keyword", "doc": "DMP_October2026_IntroductionAndGettingStarted_en.pdf", "pages": [34, 35]}
+{"q": "remove a marketplace category that is no longer needed", "type": "concept", "doc": "DMP_October2026_SetUpDataMarketplace_en.pdf", "pages": [22, 22]}
+{"q": "department identifier to which data delivery expenses are charged in the marketplace", "type": "concept", "doc": "DMP_October2026_SetUpDataMarketplace_en.pdf", "pages": [59, 60]}
+{"q": "CDMP-30936", "type": "keyword", "doc": "DMP_October2026_ReleaseNotes_en.pdf", "pages": [2, 3]}
+{"q": "new in October 2026: review data collections during the Usage Guide stage of checkout", "type": "concept", "doc": "DMP_October2026_WhatSNew_en.pdf", "pages": [7, 7]}
+{"q": "/api/v2/delivery-targets", "type": "keyword", "doc": "DMP_October2026_(API)Reference_en.pdf", "pages": [160, 160]}
+{"q": "modifiedDateFrom parameter data collection requests", "type": "keyword", "doc": "DMP_October2026_(API)Reference_en.pdf", "pages": [372, 373]}
+{"q": "tips for writing a good prompt so CLAIRE copilot generates a full mapping", "type": "concept", "doc": "CDI_October2026_(CLAIRE)CopilotForDataIntegration_en.pdf", "pages": [19, 20]}
+{"q": "In Data Ingestion and Replication, how do I move assets to another organization?", "type": "concept", "doc": "CMI_July2026_AssetManagement_en.pdf", "pages": [15, 15]}
+{"q": "Ingest, Transform and Orchestrate panels", "type": "keyword", "doc": "CMI_July2026_IntroductionToDataIngestionAndReplication_en.pdf", "pages": [7, 8]}
+{"q": "switch the target warehouse type of an application ingestion task", "type": "concept", "doc": "CMI_October2026_ApplicationIngestionAndReplication_en.pdf", "pages": [79, 80]}
+{"q": "application ingestion transformation BOOLEAN BINARY BLOB CLOB not supported", "type": "keyword", "doc": "CMI_October2026_ApplicationIngestionAndReplication_en.pdf", "pages": [190, 191]}
+{"q": "flat file connection Secure Agent on NTT", "type": "keyword", "doc": "CMI_October2026_ConnectorsAndConnections_en.pdf", "pages": [88, 88]}
+{"q": "REST V2 connection truststore file path", "type": "keyword", "doc": "CMI_October2026_ConnectorsAndConnections_en.pdf", "pages": [209, 210]}
+{"q": "SALESFORCE_MARKETING_CLOUD", "type": "keyword", "doc": "CMI_October2026_DataIngestionAndReplicationCommandLineInterface_en.pdf", "pages": [16, 16]}
+{"q": "What happens when columns are added or dropped in the source database during replication?", "type": "concept", "doc": "CMI_October2026_DatabaseIngestionAndReplication_en.pdf", "pages": [134, 135]}
+{"q": "NUMBER(%,4) wildcard in Source Data Type for Snowflake target", "type": "keyword", "doc": "CMI_October2026_DatabaseIngestionAndReplication_en.pdf", "pages": [317, 318]}
+{"q": "only pick up files changed in the last few days in a file ingestion task", "type": "concept", "doc": "MID_October2026_FileIngestionAndReplication_en.pdf", "pages": [31, 32]}
+{"q": "createKeyRing command", "type": "keyword", "doc": "MID_October2026_FileIngestionAndReplication_en.pdf", "pages": [74, 74]}
+{"q": "Jolt transformation in streaming ingestion", "type": "keyword", "doc": "SI_October2026_StreamingIngestionAndReplication_en.pdf", "pages": [23, 24]}
+{"q": "build a mapping that writes HL7 messages from XML patient data", "type": "concept", "doc": "CDI_April2026_IndustrySolutionsForHealthcare_en.pdf", "pages": [13, 14]}
+{"q": "give IDMC my Git personal access token for source control", "type": "concept", "doc": "CDI_October2026_AssetManagement_en.pdf", "pages": [21, 21]}
+{"q": "What happens on import if the target project already has an asset with the same name?", "type": "concept", "doc": "CDI_October2026_AssetManagement_en.pdf", "pages": [38, 38]}
+{"q": "define a hierarchical schema by uploading a sample JSON or XSD file", "type": "concept", "doc": "CDI_October2026_Components_en.pdf", "pages": [43, 43]}
+{"q": "why are transformations inside a mapplet renamed at run time?", "type": "concept", "doc": "CDI_October2026_Components_en.pdf", "pages": [89, 90]}
+{"q": "ABS function syntax", "type": "keyword", "doc": "CDI_October2026_FunctionReference_en.pdf", "pages": [71, 72]}
+{"q": "ROUND date to the minute 'MI' format", "type": "keyword", "doc": "CDI_October2026_FunctionReference_en.pdf", "pages": [172, 173]}
+{"q": "Does the agent start automatically as a service when Windows boots?", "type": "concept", "doc": "CDI_October2026_GettingStarted_en.pdf", "pages": [24, 24]}
+{"q": "previewing parameterized sources on a local cluster needs which staging directory", "type": "concept", "doc": "CDI_October2026_Mappings_en.pdf", "pages": [41, 42]}
+{"q": "parameter file structure for PowerCenter tasks", "type": "keyword", "doc": "CDI_October2026_Mappings_en.pdf", "pages": [92, 93]}
+{"q": "Spark task details Total Tasks Successful Tasks", "type": "keyword", "doc": "CDI_October2026_MonitoringDataIntegrationJobs_en.pdf", "pages": [27, 27]}
+{"q": "restart a failed taskflow from the step where it stopped", "type": "concept", "doc": "CDI_October2026_MonitoringDataIntegrationJobs_en.pdf", "pages": [53, 54]}
+{"q": "Ingestion Task step Suspend Taskflow on error", "type": "keyword", "doc": "CDI_October2026_Taskflows_en.pdf", "pages": [53, 53]}
+{"q": "how many taskflows can I publish in one API request?", "type": "concept", "doc": "CDI_October2026_Taskflows_en.pdf", "pages": [123, 124]}
+{"q": "where can I see the mapping and the schedule used by a mapping task", "type": "concept", "doc": "CDI_October2026_Tasks_en.pdf", "pages": [68, 69]}
+{"q": "default_rules.xml masking rules", "type": "keyword", "doc": "CDI_October2026_Tasks_en.pdf", "pages": [146, 147]}
+{"q": "connect Data Integration to Azure OpenAI chat model", "type": "concept", "doc": "CDIonly_October2026_DataIntegrationConnections_en.pdf", "pages": [20, 20]}
+{"q": "In Customer 360, match records from a CSV file against existing records and then import", "type": "concept", "doc": "C360_October2026_Customer360SaaS_en.pdf", "pages": [197, 198]}
+{"q": "Multidomain MDM Field Value filter for field groups in source record details", "type": "keyword", "doc": "MDE_July2026_Multidomain(MDM)SaaS_en.pdf", "pages": [65, 65]}
+{"q": "In Product 360, exclude a source record with too little information from matching", "type": "concept", "doc": "P360_October2026_Product360SaaS_en.pdf", "pages": [68, 68]}
+{"q": "load code lists and crosswalks into Reference 360 from CSV", "type": "concept", "doc": "Ref360_October2026_Reference360_en.pdf", "pages": [153, 153]}
+{"q": "synchronize Data Quality dictionaries with code values PUT request", "type": "keyword", "doc": "Ref360_October2026_Reference360_en.pdf", "pages": [408, 408]}
+{"q": "In Supplier 360, edit several supplier records at once in a grid", "type": "concept", "doc": "S360_October2026_Supplier360SaaS_en.pdf", "pages": [73, 75]}

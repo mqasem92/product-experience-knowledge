@@ -1,0 +1,55 @@
+# Rule: Git holds code, configuration, tests and documentation. Content and anything generated stay out.
+
+# --- source documentation (vendor content; keep a separate backup)
+/documents/
+*.pdf
+*.zip
+
+# --- generated indexes, packages and reports
+/index/
+/dist/
+*.sqlite
+*.sqlite-*
+*.sqlite.bak
+*.sqlite.new
+*.tar.gz
+*.tgz
+/eval/report.json
+
+# --- knowledge bases (Phase 1 onward): only identity and test questions are versioned
+/knowledge-bases/*/*
+!/knowledge-bases/*/kb.json
+!/knowledge-bases/*/evaluation.jsonl
+
+# --- embedding model (restored with `rag fetch-model`, checksum-pinned)
+/models/*
+!/models/README.md
+*.onnx
+
+# --- credentials and machine-local settings
+.env
+.env.*
+*.pem
+*.key
+*credentials*.json
+.claude/settings.local.json
+.mcp.local.json
+
+# --- environments, caches, temporary files
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+*.partial
+*.tmp
+*.log
+
+# --- operating system and editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
