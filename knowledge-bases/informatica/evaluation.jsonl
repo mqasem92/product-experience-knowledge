@@ -77,3 +77,23 @@
 {"question": "load code lists and crosswalks into Reference 360 from CSV", "type": "concept", "expect": [{"document": "Ref360_October2026_Reference360_en.pdf", "pages": [153, 153]}]}
 {"question": "synchronize Data Quality dictionaries with code values PUT request", "type": "keyword", "expect": [{"document": "Ref360_October2026_Reference360_en.pdf", "pages": [408, 408]}]}
 {"question": "In Supplier 360, edit several supplier records at once in a grid", "type": "concept", "expect": [{"document": "S360_October2026_Supplier360SaaS_en.pdf", "pages": [73, 75]}]}
+{"question": "How do I descale a coffee machine?", "type": "unrelated", "expect": []}
+{"question": "What is the boiling point of nitrogen?", "type": "unrelated", "expect": []}
+{"question": "Which vaccinations do I need for Kenya?", "type": "unrelated", "expect": []}
+{"question": "how to tune a guitar", "type": "unrelated", "expect": []}
+{"question": "rules for castling in chess", "type": "unrelated", "expect": []}
+{"question": "How do I apply for a driving licence?", "type": "unrelated", "expect": []}
+{"question": "Who painted the Mona Lisa?", "type": "unrelated", "expect": []}
+{"question": "best way to store fresh basil", "type": "unrelated", "expect": []}
+{"question": "How many players are in a volleyball team?", "type": "unrelated", "expect": []}
+{"question": "what causes thunder", "type": "unrelated", "expect": []}
+{"question": "How do I write a DataWeave transformation?", "type": "other-product", "expect": []}
+{"question": "Create an Anypoint MQ queue", "type": "other-product", "expect": []}
+{"question": "deploy a Mule application to CloudHub", "type": "other-product", "expect": []}
+{"question": "Tableau calculated field level of detail expression", "type": "other-product", "expect": []}
+{"question": "publish a Tableau workbook", "type": "other-product", "expect": []}
+{"question": "Salesforce Apex trigger best practices", "type": "other-product", "expect": []}
+{"question": "create a Lightning web component", "type": "other-product", "expect": []}
+{"question": "Kubernetes pod is stuck in CrashLoopBackOff", "type": "other-product", "expect": []}
+{"question": "How do I rebase a Git branch?", "type": "other-product", "expect": []}
+{"question": "write a React hook", "type": "other-product", "expect": []}

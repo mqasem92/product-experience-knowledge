@@ -19,12 +19,13 @@
       "id": "guides",
       "type": "folder",
       "label": "Product guides",
-      "path": "../../documents"
+      "path": "documents"
     }
   ],
   "parsing": {
     "pdf": {
       "remove_title_prefix": "Informatica"
     }
-  }
+  },
+  "relevance_cutoff": 0.7
 }

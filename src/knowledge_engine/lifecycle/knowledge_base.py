@@ -16,6 +16,7 @@ from ..files import read_json, write_json
 from .versions import VersionStore
 
 DEFAULT_KEPT_VERSIONS = 3
+DEFAULT_RELEVANCE_CUTOFF = 0.65
 FORMAT = "knowledge-base/1"
 CONFIG = "kb.json"
 _ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
@@ -35,6 +36,7 @@ class KnowledgeBase:
     sources: list[dict] = field(default_factory=list)
     parsing: dict = field(default_factory=dict)  # settings for a file format, for example {"pdf": {...}}
     keep_versions: int = DEFAULT_KEPT_VERSIONS   # the live one and those before it; at least 2
+    relevance_cutoff: float = DEFAULT_RELEVANCE_CUTOFF  # results less similar to the question carry a warning
 
     @property
     def id(self) -> str:
@@ -84,12 +86,16 @@ class KnowledgeBase:
         require(isinstance(parsing, dict) and all(isinstance(s, dict) for s in parsing.values()), "parsing is not valid")
         keep = data.get("keep_versions", DEFAULT_KEPT_VERSIONS)
         require(isinstance(keep, int) and keep >= 2, "keep_versions must be 2 or more")
+        cutoff = data.get("relevance_cutoff", DEFAULT_RELEVANCE_CUTOFF)
+        require(isinstance(cutoff, (int, float)) and 0 <= cutoff <= 1, "relevance_cutoff must be between 0 and 1")
         return cls(folder, data["uid"], data["title"], data.get("description", ""), list(data.get("aliases", [])), sources,
-                   parsing, keep)
+                   parsing, keep, cutoff)
 
     def save(self) -> None:
         optional = {**({"parsing": self.parsing} if self.parsing else {}),
-                    **({"keep_versions": self.keep_versions} if self.keep_versions != DEFAULT_KEPT_VERSIONS else {})}
+                    **({"keep_versions": self.keep_versions} if self.keep_versions != DEFAULT_KEPT_VERSIONS else {}),
+                    **({"relevance_cutoff": self.relevance_cutoff}
+                       if self.relevance_cutoff != DEFAULT_RELEVANCE_CUTOFF else {})}
         write_json(self.folder / CONFIG, {
             "format": FORMAT, "id": self.id, "uid": self.uid, "title": self.title,
             "description": self.description, "aliases": self.aliases, "sources": self.sources, **optional})

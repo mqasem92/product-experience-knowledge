@@ -1,7 +1,8 @@
 """How often search finds the right passage, on a knowledge base's own questions (evaluation.jsonl).
 
 One JSON object per line. A result is right if it comes from any expected document and, when pages are given, overlaps
-them:  {"question": "...", "type": "concept", "expect": [{"document": "guide.pdf", "pages": [12, 13]}]}
+them. No expected document means the knowledge base cannot answer it, and should say so:
+{"question": "...", "type": "concept", "expect": [{"document": "guide.pdf", "pages": [12, 13]}]}
 """
 from __future__ import annotations
 
@@ -48,6 +49,9 @@ def load_questions(path: Path) -> list[Question]:
 def run(searcher: Searcher, questions: list[Question], modes: tuple[str, ...] = MODES) -> dict:
     """{mode: {"hit@1", "hit@5", "hit@10", "mrr", "median_ms", "missed": [question, ...]}}"""
     searcher.search("warm up")
+    questions = [q for q in questions if q.expect]
+    if not questions:
+        raise KnowledgeError("no test question has an expected document")
     results = {}
     for mode in modes:
         ranks, times = [], []
@@ -63,3 +67,15 @@ def run(searcher: Searcher, questions: list[Question], modes: tuple[str, ...] = 
             "median_ms": statistics.median(times),
             "missed": [q.text for q, r in zip(questions, ranks) if r is None or r > 5]}
     return results
+
+
+def warnings(searcher: Searcher, questions: list[Question]) -> dict:
+    """How well "low relevance" is told: {"warned": [...], "not_warned": [...], "wrongly_warned": [...]}"""
+    result: dict[str, list[str]] = {"warned": [], "not_warned": [], "wrongly_warned": []}
+    for q in questions:
+        low = searcher.find(q.text).low_relevance
+        if not q.expect:
+            result["warned" if low else "not_warned"].append(q.text)
+        elif low:
+            result["wrongly_warned"].append(q.text)
+    return result

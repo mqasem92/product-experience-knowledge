@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.0a3 (2026-12-10): Phase 3, one search server for all products
+
+- New MCP server, `product-knowledge`, with `search_knowledge`, `read_passage` and `list_knowledge_bases`. It replaces
+  `informatica-docs`.
+- Searches one product or up to four at once, kept apart. It never guesses which product is meant.
+- Claude Code sees a sync at once, without a second command or a restart.
+- Results warn when the documentation may not cover a question.
+- `kb search` can search several (`--in` may be repeated). `kb fetch-model` installs the embedding model.
+- **Changed:** `kb search --json` and `kb read --json` now return an object instead of a list.
+- **Moved:** Informatica's documents to `knowledge-bases/informatica/documents/`; the plan to `docs/planning/`.
+- **Removed:** the first engine and the `rag` commands (Git tag `legacy-docrag-0.2.1`).
+- New documents: MCP reference, integration guide, project structure, backlog.
+
 ## 1.0.0a2 (2026-12-10): Phase 2, reliable sync
 
 - `kb sync` brings a knowledge base up to date, working only on what changed. `--preview` shows what it would do.

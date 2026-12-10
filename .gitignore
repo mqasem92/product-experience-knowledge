@@ -1,7 +1,6 @@
 # Rule: Git holds code, configuration, tests and documentation. Content and anything generated stay out.
 
 # --- source documentation (vendor content; keep a separate backup)
-/documents/
 *.pdf
 *.zip
 
@@ -10,19 +9,16 @@
 /dist/
 *.sqlite
 *.sqlite-*
-*.sqlite.bak
-*.sqlite.new
 *.tar.gz
 *.tgz
-/eval/report.json
 
-# --- knowledge bases (Phase 1 onward): only identity, test questions and the reference map are versioned
+# --- knowledge bases: only identity, test questions and the reference map are versioned
 /knowledge-bases/*/*
 !/knowledge-bases/*/kb.json
 !/knowledge-bases/*/evaluation.jsonl
 !/knowledge-bases/*/passage-id-map.json
 
-# --- embedding model (restored with `rag fetch-model`, checksum-pinned)
+# --- embedding model (restored with `kb fetch-model`, checksum-pinned)
 /models/*
 !/models/README.md
 *.onnx

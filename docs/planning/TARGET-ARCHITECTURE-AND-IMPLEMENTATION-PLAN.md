@@ -1,6 +1,6 @@
 # Target Architecture and Implementation Plan
 
-Date: 2026-12-10. Status: **approved 2026-12-10; Phases 0 and 1 approved; Phase 2 done, awaiting review**. Each later phase needs its own approval. D-1 was approved as a separate package; installing it is left to you (`patches/builder-0.2.1/`).
+Date: 2026-12-10. Status: **approved 2026-12-10; Phases 0 to 2 approved; Phase 3 done, awaiting review**. Each later phase needs its own approval. D-1 was approved as a separate package; installing it is left to you (`patches/builder-0.2.1/`). This is a record of decisions; how things work now is in the other documents.
 Evidence base: `CURRENT-STATE-ASSESSMENT.md` (finding numbers such as P-1 refer to it) and the checks in [Appendix A](#appendix-a-checks-run-for-this-plan).
 
 ---
@@ -409,7 +409,7 @@ Search uses no network. All input and output is **explicitly UTF-8**, with tests
 
 ## 9. Future integration contract
 
-For Product Experience Builder, documented as `docs/INTEGRATION-CONTRACT.md`. Versioned; changes that break it need a new major version.
+For Product Experience Builder, documented as `docs/INTEGRATION-GUIDE.md`. Versioned; changes that break it need a new major version.
 
 | Stable promise | Detail |
 |---|---|
@@ -513,6 +513,11 @@ Order: 0 → 1 → 2 → 3 → 4 → 5 → 6. Each phase ends with a tested Git 
 
 **Accept when:** the right product is searched in all test prompts; no search silently defaults to a product; versions switch during a live Windows session.
 
+**Built differently from this plan:**
+- The integration document is called `docs/INTEGRATION-GUIDE.md` and starts now instead of in Phase 4.
+- Added on request: MCP reference, project structure, backlog, and a permanent Definition of Done in `CLAUDE.md`.
+- The low-relevance cutoff for Informatica is 0.7, not 0.65, as measured on 79 real and 20 other questions.
+
 ### Phase 4: Packages
 - Export, install, verify, rollback; engine package; integration contract; retention for installed knowledge bases (RET-6, RET-8).
 - Safe, honest installation on Windows when files are in use (PKG-1 to PKG-5, from known issue KI-1 in `docs/KNOWN-ISSUES.md`).
@@ -583,7 +588,7 @@ Seven short documents, each with one purpose:
 | `docs/TROUBLESHOOTING.md` | Message → cause → fix |
 | `docs/ARCHITECTURE.md` | How it works and why |
 | `docs/DEVELOPMENT.md` | Code layout, tests, adding a connector |
-| `docs/INTEGRATION-CONTRACT.md` | What consumers can rely on |
+| `docs/INTEGRATION-GUIDE.md` | What consumers can rely on |
 | `CHANGELOG.md` | What changed in each release |
 
 Each phase updates the documents it affects. The PoC README and `INTEGRATION.md` are replaced.

@@ -17,7 +17,10 @@ Start with `uv run kb doctor`.
 | `has changed since it was referenced` | That text was edited. Search again |
 | `current.json is damaged` | Run the `kb rollback` command in the message |
 | `version … cannot be used` | Run `kb rollback`, or `kb sync <name> --rebuild` (Informatica: about 6 minutes) |
-| `which knowledge base?` | Add `--in <name>` |
+| `which knowledge base?` | Name the product: in Claude Code in your question, on the command line with `--in <name>` |
+| `Low relevance` | The documentation may not cover this. Rephrase with the product's own terms, or check that its documents are there |
 | `Access is denied` or `Failed to install` from uv | Claude Code is open. Close every session, run `uv sync`, and try again |
-| `the embedding model is not installed` | `uv run rag fetch-model` |
-| Claude Code does not find a document you synced | Until Phase 3, Claude Code uses the first engine's index: also run `uv run rag index` |
+| `the embedding model is not installed` | `uv run kb fetch-model` |
+| Claude Code has no `product-knowledge` tools | Start Claude Code in the project folder and approve the server. Check with `claude mcp list`. If it failed: close Claude Code, run `uv sync`, and start again |
+| Claude Code does not find a document you synced | Check that the sync reported it: `uv run kb status <name>`. Then ask again, naming the product |
+| `kb` is not recognized, after an update | Close every Claude Code session and run `uv sync` |

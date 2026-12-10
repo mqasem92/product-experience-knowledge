@@ -1,6 +1,6 @@
 # Architecture
 
-Describes what exists now (Phase 2). What comes next is in the [plan](../TARGET-ARCHITECTURE-AND-IMPLEMENTATION-PLAN.md).
+Describes what exists now (Phase 3). What comes next is in the [plan](planning/TARGET-ARCHITECTURE-AND-IMPLEMENTATION-PLAN.md).
 
 ## The main idea
 
@@ -13,6 +13,7 @@ knowledge-bases/informatica/
   kb.json               identity, description, sources               [Git]
   evaluation.jsonl      test questions                               [Git]
   passage-id-map.json   old passage numbers and their new references [Git]
+  documents/            the documents
   current.json          which version is live
   versions/3/           index.sqlite and info.json
   sync-state.json       what the last sync learned; may be deleted
@@ -103,6 +104,22 @@ compares fingerprints and refuses a mismatch. Keyword search still works.
 Passages are embedded one at a time. With this model that is about twice as fast as in batches, and a passage's vector
 does not depend on which others were in its batch.
 
+## Several products
+
+`retrieval/library.py` sits above the single searches. It chooses the knowledge bases
+([rules](MCP-REFERENCE.md#which-knowledge-base-is-searched)), searches each one separately, and keeps the results apart.
+
+It looks at the disk on every call, so a sync, a rollback or a new knowledge base takes effect at the next search. An
+index is opened on first use. If one knowledge base is damaged, the others keep working.
+
+**Low relevance.** If the best passage is less similar to the question than `relevance_cutoff` (default 0.65; set in
+`kb.json`), the results carry a warning. Informatica uses 0.7. To calibrate: add questions the documentation cannot
+answer to `evaluation.jsonl`, with an empty `expect`, and compare with `kb test`. A question whose exact name, such as
+`MY_SETTING`, is in the results is never warned about.
+
+The **MCP server** and the **`kb` command** (`interfaces/`) are two thin ways into the same code, and give the same
+results. The MCP server has no dependencies of its own, reads only, and never uses the network.
+
 ## Decisions
 
 | Decision | Reason |
@@ -110,4 +127,6 @@ does not depend on which others were in its batch.
 | Convert Informatica's index, do not rebuild it | A rebuild gives slightly different vectors. A converted index can be proven identical |
 | Never guess the knowledge base | A wrong guess gives a confident answer about the wrong product |
 | `.mcp.json` uses `--no-sync` | Otherwise opening a second session after an update tries to replace a program in use, and Windows refuses |
-| Documents stay in `documents/` until Phase 3 | The first engine still reads them there |
+| `.mcp.json` starts Python, not a program of our own | Windows locks a running program, which would block updates |
+| One MCP server, not one per product | One thing to set up; comparing products needs only one search |
+| Warn about low relevance, never hide results | The warning is not certain enough to decide |

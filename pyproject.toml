@@ -1,6 +1,6 @@
 [project]
 name = "knowledge-engine"
-version = "1.0.0a2"
+version = "1.0.0a3"
 description = "Local search over independent product knowledge bases"
 requires-python = ">=3.12"
 license = "MIT"
@@ -15,9 +15,6 @@ dependencies = [
 
 [project.scripts]
 kb = "knowledge_engine.interfaces.cli:main"
-# The proof-of-concept engine. Serves Claude Code until the new MCP server is accepted (Phase 3), then removed.
-rag = "docrag.cli:main"
-rag-mcp = "docrag.mcp_server:main"
 
 [dependency-groups]
 dev = ["pytest>=8"]
@@ -27,7 +24,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/knowledge_engine", "src/docrag"]
+packages = ["src/knowledge_engine"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

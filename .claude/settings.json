@@ -1,10 +1,12 @@
 {
-  "enabledMcpjsonServers": ["informatica-docs"],
+  "enabledMcpjsonServers": [
+    "product-knowledge"
+  ],
   "permissions": {
     "allow": [
-      "mcp__informatica-docs__search_docs",
-      "mcp__informatica-docs__read_chunk",
-      "mcp__informatica-docs__list_documents"
+      "mcp__product-knowledge__search_knowledge",
+      "mcp__product-knowledge__read_passage",
+      "mcp__product-knowledge__list_knowledge_bases"
     ]
   }
 }

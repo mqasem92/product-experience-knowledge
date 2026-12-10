@@ -39,8 +39,18 @@ def keyword_query(question: str) -> str:
     return " OR ".join(f'"{w}"' for w in dict.fromkeys(kept))
 
 
+def _identifiers(question: str) -> list[str]:
+    words = (word.strip("?,;()'\"") for word in question.split())
+    return [word for word in words if _IDENTIFIER.search(word)]
+
+
 def has_identifier(question: str) -> bool:
-    return any(_IDENTIFIER.search(word.strip("?,;()'\"")) for word in question.split())
+    return bool(_identifiers(question))
+
+
+def _names_found(question: str, passages: list[Passage]) -> bool:
+    """An exact name in the question is in the text: relevant, although vectors make little of such names."""
+    return any(name.lower() in p.text.lower() for name in _identifiers(question) for p in passages)
 
 
 @dataclass(frozen=True)
@@ -65,6 +75,14 @@ class Passage:
             return self.document
         pages = f"{self.page_start}" if self.page_start == self.page_end else f"{self.page_start}-{self.page_end}"
         return f"{self.document} p.{pages}"
+
+
+@dataclass(frozen=True)
+class Found:
+    """What a search found, and in which version."""
+    passages: list[Passage]
+    version: int
+    low_relevance: bool = False  # probably not about what was asked
 
 
 class _Index:
@@ -140,6 +158,10 @@ class Searcher:
     # ------------------------------------------------------------ public
     def search(self, question: str, k: int = 5, mode: str = "hybrid", collection: str | None = None,
                document: str | None = None) -> list[Passage]:
+        return self.find(question, k, mode, collection, document).passages
+
+    def find(self, question: str, k: int = 5, mode: str = "hybrid", collection: str | None = None,
+             document: str | None = None) -> Found:
         if mode not in MODES:
             raise KnowledgeError(f"unknown search mode {mode!r}", f"use one of: {', '.join(MODES)}")
         if k < 1:
@@ -148,9 +170,13 @@ class Searcher:
             self._follow()
             documents = self._filter(collection, document)
             if documents is not None and not documents:
-                return []
-            method = {"hybrid": self._hybrid, "keyword": self._keyword, "semantic": self._semantic}[mode]
-            return self._fetch(method(question, k, documents))
+                return Found([], self.version)
+            if mode == "keyword":
+                return Found(self._fetch(self._keyword(question, k, documents)), self.version)
+            similar = self._semantic(question, _CANDIDATES if mode == "hybrid" else k, documents)
+            passages = self._fetch(self._fuse(question, k, documents, similar) if mode == "hybrid" else similar)
+            low = bool(similar) and similar[0][1] < self.kb.relevance_cutoff and not _names_found(question, passages)
+            return Found(passages, self.version, low)
 
     def read(self, local: str, neighbors: int = 0) -> list[Passage]:
         """A passage by the part of its reference after ':', with the passages around it."""
@@ -216,12 +242,13 @@ class Searcher:
         top = top[np.argsort(-similarity[top])]
         return [(int(ids[i]), float(similarity[i])) for i in top if np.isfinite(similarity[i])]
 
-    def _hybrid(self, question: str, k: int, documents: set[int] | None) -> list[tuple[int, float]]:
+    def _fuse(self, question: str, k: int, documents: set[int] | None,
+              similar: list[tuple[int, float]]) -> list[tuple[int, float]]:
         """Reciprocal rank fusion. Keyword rank counts double for exact names, which vectors handle poorly."""
         keyword_weight = 2.0 if has_identifier(question) else 1.0
         fused: dict[int, float] = {}
         for weight, results in ((keyword_weight, self._keyword(question, _CANDIDATES, documents)),
-                                (1.0, self._semantic(question, _CANDIDATES, documents))):
+                                (1.0, similar)):
             for rank, (passage_id, _) in enumerate(results):
                 fused[passage_id] = fused.get(passage_id, 0.0) + weight / (_FUSION_K + rank + 1)
         return sorted(fused.items(), key=lambda item: -item[1])[:k]

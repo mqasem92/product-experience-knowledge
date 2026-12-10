@@ -49,10 +49,15 @@ def test_every_package_has_a_rule():
     assert {p.parent.name for p in ENGINE.glob("*/__init__.py")} == set(MAY_USE)
 
 
-def test_nothing_uses_the_network_or_the_old_engine():
+USES_THE_NETWORK = {"model_download.py"}
+
+
+def test_nothing_else_uses_the_network():
     for path in FILES:
+        if path.name in USES_THE_NETWORK:
+            continue
         for name in _imports(path):
-            assert name.split(".")[0] not in {"socket", "urllib", "http", "requests", "docrag"}, path
+            assert name.split(".")[0] not in {"socket", "urllib", "http", "requests"}, path
 
 
 def test_only_settings_reads_environment_variables():

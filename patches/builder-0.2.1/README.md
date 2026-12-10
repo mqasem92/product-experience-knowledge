@@ -33,11 +33,13 @@ Commit them there when you are satisfied.
 
 ## Check (optional)
 
-Reads all 9,474 passages through the installed server; takes a few minutes:
+Reads all 9,474 passages through the installed server; takes a few minutes. The check belongs to the first engine,
+which is now only in Git:
 
 ```powershell
 cd C:\dev\product-experience-knowledge
-.venv\Scripts\python scripts\test_encoding.py C:\dev\demo-factory-next\knowledge\bases\informatica-kb
+cmd /c "git show legacy-docrag-0.2.1:scripts/test_encoding.py > %TEMP%\test_encoding.py"
+.venv\Scripts\python $env:TEMP\test_encoding.py C:\dev\demo-factory-next\knowledge\bases\informatica-kb
 ```
 
 ## Roll back

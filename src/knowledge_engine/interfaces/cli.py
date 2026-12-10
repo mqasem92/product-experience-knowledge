@@ -13,10 +13,11 @@ from .. import __version__, settings
 from ..errors import KnowledgeError
 from ..files import read_json
 from ..evaluation import benchmark
-from ..indexing import references, store
+from ..indexing import model_download, store
 from ..indexing.embedder import Embedder
 from ..lifecycle import health, knowledge_base, source_list
-from ..retrieval.formatting import format_passages
+from ..retrieval.formatting import format_passages, format_results
+from ..retrieval.library import Library
 from ..retrieval.search import MODES, Searcher
 from ..syncing.sync import Report, sync as run_sync
 from .streams import use_utf8
@@ -92,21 +93,27 @@ def status(a) -> int:
 
 
 def search(a) -> int:
-    found = Searcher(_choose(a.kb)).search(a.question, a.k, a.mode, a.collection, a.document)
+    library = Library(Embedder())
+    results = library.search(library.choose(a.question, a.kb), a.question, k=a.k, mode=a.mode, collection=a.collection,
+                             document=a.document)
     if a.json:
-        _json([{"citation": p.citation, **asdict(p)} for p in found])
+        _json({"question": a.question, "results": [
+            {"knowledge_base": r.id, "title": r.title, "version": r.found.version if r.found else None,
+             "low_relevance": bool(r.found and r.found.low_relevance), "error": r.error or None,
+             "passages": _passages(r.found.passages if r.found else [])} for r in results]})
     else:
-        print(format_passages(found, a.max_tokens))
-    return 0
+        print(format_results(results, a.max_tokens))
+    return 1 if any(r.error for r in results) else 0
+
+
+def _passages(passages) -> list[dict]:
+    return [{"citation": p.citation, **asdict(p)} for p in passages]
 
 
 def read(a) -> int:
-    kb_id, local = references.split(a.reference)
-    if not local:
-        raise KnowledgeError(f"{a.reference!r} is not a passage reference", "copy one from search results, after 'ref='")
-    found = Searcher(knowledge_base.get(kb_id)).read(local, a.neighbors)
+    found = Library(Embedder()).read(a.reference, a.neighbors)
     if a.json:
-        _json([{"citation": p.citation, **asdict(p)} for p in found])
+        _json({"reference": a.reference, "passages": _passages(found)})
     else:
         print(format_passages(found, max_tokens=10**6))
     return 0
@@ -115,14 +122,20 @@ def read(a) -> int:
 def test(a) -> int:
     kb = _choose(a.knowledge_base)
     questions = benchmark.load_questions(kb.questions)
-    results = benchmark.run(Searcher(kb), questions)
+    searcher = Searcher(kb)
+    results, warned = benchmark.run(searcher, questions), benchmark.warnings(searcher, questions)
+    answerable = sum(1 for q in questions if q.expect)
     if a.json:
-        _json({"knowledge_base": kb.id, "questions": len(questions), "modes": results})
+        _json({"knowledge_base": kb.id, "version": searcher.version, "questions": answerable, "modes": results,
+               "relevance_warnings": warned})
         return 0
-    print(f"{kb.title}: {len(questions)} questions\n")
+    print(f"{kb.title}: {answerable} questions\n")
     print(f"{'mode':<10}{'top 1':>7}{'top 5':>7}{'top 10':>8}{'MRR':>7}{'median':>10}")
     for mode, r in results.items():
         print(f"{mode:<10}{r['hit@1']:>7.0%}{r['hit@5']:>7.0%}{r['hit@10']:>8.0%}{r['mrr']:>7.3f}{r['median_ms']:>7.1f} ms")
+    if other := len(questions) - answerable:
+        print(f"\nQuestions it cannot answer: warned about {len(warned['warned'])} of {other}")
+    print(f"Wrong warnings: {len(warned['wrongly_warned'])} of {answerable}")
     if missed := results["hybrid"]["missed"]:
         print("\nNot in the top 5 (hybrid):\n" + "\n".join(f"  - {q}" for q in missed))
     return 0
@@ -267,6 +280,12 @@ def cleanup(a) -> int:
     return 0
 
 
+def fetch_model(a) -> int:
+    downloaded = model_download.install(settings.model_dir())
+    print(f"Downloaded: {', '.join(downloaded)}" if downloaded else "The embedding model is already installed.")
+    return 0
+
+
 def doctor(a) -> int:
     print(f"engine            {__version__}, Python {sys.version.split()[0]}")
     print(f"knowledge bases   {settings.home()}")
@@ -332,14 +351,15 @@ def _parser() -> argparse.ArgumentParser:
     c.add_argument("knowledge_base", nargs="?")
     c.add_argument("--json", action="store_true", help="machine-readable output")
 
-    c = command("search", search, "Search a knowledge base.")
+    c = command("search", search, "Search one or more knowledge bases.")
     c.add_argument("question")
-    c.add_argument("--in", dest="kb", metavar="KB", help="knowledge base (needed when there is more than one)")
-    c.add_argument("-k", type=int, default=5, help="number of results (default 5)")
+    c.add_argument("--in", dest="kb", metavar="KB", action="append", default=[],
+                   help="knowledge base (needed when there are several and the question names none; may be repeated)")
+    c.add_argument("-k", type=int, default=5, help="results per knowledge base (default 5)")
     c.add_argument("--mode", choices=MODES, default="hybrid")
     c.add_argument("--collection", help="only documents whose collection contains this text")
     c.add_argument("--document", help="only documents whose name or title contains this text")
-    c.add_argument("--max-tokens", type=int, default=2500, help="output limit (default 2500)")
+    c.add_argument("--max-tokens", type=int, default=0, help="output limit (default 2500, and 1500 for each further knowledge base)")
     c.add_argument("--json", action="store_true", help="machine-readable output")
 
     c = command("read", read, "Show a passage by its reference.")
@@ -351,6 +371,7 @@ def _parser() -> argparse.ArgumentParser:
     c.add_argument("knowledge_base", nargs="?")
     c.add_argument("--json", action="store_true", help="machine-readable output")
 
+    command("fetch-model", fetch_model, "Install the embedding model (once; needs the internet).")
     command("doctor", doctor, "Check the installation and every knowledge base thoroughly.")
     return p
 

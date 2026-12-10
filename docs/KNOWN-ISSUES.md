@@ -1,16 +1,18 @@
 # Known issues
 
-| # | Issue | Affects | Fixed in |
-|---|---|---|---|
-| [KI-1](#ki-1-misleading-message-when-an-install-is-blocked-on-windows) | Misleading message when an install is blocked on Windows | Builder | Phase 4 here; Builder phase there |
-| KI-2 | Updating an index in use fails on Windows ("index file is locked"). Close all Claude Code sessions and retry | First engine | Phase 3, when it is removed. The new version layout does not have this problem |
-| KI-3 | `rag index --full` skips the check that stops a mass deletion. Do not use it if documents are missing | First engine | Phase 3, when it is removed. `kb sync` does not have this problem |
-| KI-4 | `scripts/test_incremental.py` and `scripts/test_bundle.py` stop on Windows because of KI-2 and unclosed files. `test_bundle.py` also tests the old 0.2.0 package unless given another | First engine | Phase 3, removed with it |
-| KI-5 | There are two indexes: `kb sync` updates the `kb` command's, `rag index` updates Claude Code's | Both | Phase 3 |
-| KI-6 | If one file in a source is renamed **and** edited, references to it are lost | `kb` | By design |
-| KI-8 | A PDF damaged in the middle, but with its end in place, may be indexed with text missing | `kb` | Not planned |
-| KI-9 | While a zip or subfolder cannot be opened, nothing is removed from that source | `kb` | By design |
-| KI-7 | Not tested on macOS | `kb` | Phase 6 |
+What does not work well today. What is to be done about it, and other future work, is in the [backlog](BACKLOG.md).
+
+| # | Issue | Fixed in |
+|---|---|---|
+| [KI-1](#ki-1-misleading-message-when-an-install-is-blocked-on-windows) | Product Experience Builder shows a misleading message when an install is blocked on Windows | Phase 4 here; Builder phase there |
+| KI-6 | A file that is renamed **and** edited loses its references. New quarterly guides usually are both | [B-1](BACKLOG.md) |
+| KI-7 | Not tested on macOS | Phase 6 |
+| KI-8 | A PDF damaged in the middle, but with its end in place, may be indexed with text missing | [B-3](BACKLOG.md) |
+| KI-9 | While a zip or subfolder cannot be opened, nothing is removed from that source | By design; [B-4](BACKLOG.md) |
+| KI-10 | Rebuilding the Informatica index from nothing scores 91% instead of 92%: vectors made now differ slightly. A normal sync keeps the existing ones | [B-2](BACKLOG.md) |
+| KI-11 | The "low relevance" hint misses about 4 in 10 questions about *similar* products, and can wrongly appear for one-word searches | [B-5](BACKLOG.md) |
+
+Resolved with the first engine in Phase 3: KI-2 to KI-5.
 
 ## KI-1: Misleading message when an install is blocked on Windows
 

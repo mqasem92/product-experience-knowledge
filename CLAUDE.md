@@ -1,21 +1,51 @@
-# Informatica docs RAG (local PoC)
+# Knowledge Engine
 
-For any question about Informatica / IDMC products, use the `informatica-docs` MCP tools instead of
-reading PDFs in `documents/` (a single guide is ~70k tokens; a search is ~2k).
+Searches product documentation stored on this computer. One engine, any number of knowledge bases, one per product.
 
-- `search_docs(query, k=5)` — hybrid search by default. Use precise product terms. Narrow with
-  `collection` (e.g. "Master Data") or `document` (e.g. "Taskflows", "C360") when the product is known.
-  Use `mode="keyword"` for exact identifiers/error codes.
-- `read_chunk(chunk_id, neighbors=1)` — expand a hit when more surrounding context is needed.
-- Answer only from retrieved passages and cite as `file p.N`. If nothing relevant is found, say so.
+## Answering product questions
 
-Dev: `uv run rag index` (incremental sync) · `uv run rag eval` · `uv run python scripts/test_incremental.py`
-Export for consumers: `uv run rag export [--index-only] --archive` · `uv run python scripts/test_bundle.py` (see docs/INTEGRATION.md)
+Use the `product-knowledge` MCP tools, not memory, and not the PDFs (one guide is ~70k tokens; a search ~2k).
 
-To add or update documents: `uv run --no-sync python -m knowledge_engine.interfaces.cli sync informatica` (add `--preview`
-to look first), then `uv run --no-sync rag index` (the MCP tools still use that index). Never pass `--accept-removals` or
-`--accept-lower-quality` without asking the user. Other tasks: docs/USER-GUIDE.md.
+- `search_knowledge(query, knowledge_bases)`: always name the product. For several products, name them all. If it is
+  unclear which is meant, ask the user. Narrow with `document` or `collection`. For exact names and error codes:
+  `mode="keyword"`.
+- `read_passage(reference)`: more text around a result.
+- Answer only from the passages and cite them as `file p.N` or URL. If they do not answer the question, or the result
+  says "Low relevance" and the passages do not fit, say the documentation does not cover it.
 
-Engineering: the new engine is `src/knowledge_engine` (command `kb`); `src/docrag` is the old one, which still serves the
-MCP tools above. Read docs/DEVELOPMENT.md before changing code. Tests: `uv run --no-sync python -m pytest`.
-Do not run `uv sync` or plain `uv run` while a Claude Code session is open on Windows: it can break the running server.
+## Everyday tasks
+
+- Add or update documents: `uv run --no-sync kb sync <name> --preview`, then without `--preview`. No restart is needed.
+- **Never pass `--accept-removals` or `--accept-lower-quality` without asking the user.**
+- On Windows, while Claude Code is open, always use `uv run --no-sync`. Never run `uv sync` or plain `uv run`: they can
+  break the running server. If `kb` is not found, use `python -m knowledge_engine.interfaces.cli` in its place.
+- Other tasks: `docs/USER-GUIDE.md`.
+
+## Changing this project
+
+Read `docs/DEVELOPMENT.md` first. Tests: `uv run --no-sync python -m pytest`.
+
+- **Never change Product Experience Builder** (`C:\dev\demo-factory-next`) from here. It is a separate project.
+- Documents, indexes, models, credentials and temporary files never go into Git.
+
+### Definition of Done: permanent, for every phase and every change
+
+Work is not done until all of these are true:
+
+1. **It works.** All tests pass, with tests for the new behavior, and Informatica search quality has not dropped.
+2. **The documentation matches.** Update every document the change affects, in the same commit:
+
+   | If this changed | Update |
+   |---|---|
+   | Anything a user sees or does | `docs/USER-GUIDE.md`, `README.md`, `docs/TROUBLESHOOTING.md` |
+   | How it works, or why | `docs/ARCHITECTURE.md` |
+   | Code layout, rules, tests | `docs/DEVELOPMENT.md` |
+   | An MCP tool, argument or message | `docs/MCP-REFERENCE.md` |
+   | A file or folder added, moved or removed | `docs/PROJECT-STRUCTURE.md` |
+   | Anything other projects rely on | `docs/INTEGRATION-GUIDE.md`, marked *available* or *planned* |
+   | Anything at all worth knowing | `CHANGELOG.md` |
+   | A limitation found or fixed | `docs/KNOWN-ISSUES.md`; work for later in `docs/BACKLOG.md` |
+
+   Describe only what exists. Mark plans as plans.
+3. **The project is tidy.** Everything has one obvious place, listed in `docs/PROJECT-STRUCTURE.md`. All knowledge bases
+   have the same layout. Obsolete and temporary files are gone, after checking that nothing needs them.

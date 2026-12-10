@@ -3,9 +3,30 @@
 Run commands in the project folder, as `uv run kb …`, or ask Claude Code in plain words. Your documents are only ever
 read, never changed.
 
+## Ask questions
+
+In Claude Code, opened in this folder, ask in plain words and **name the product**:
+
+- *"In Informatica, how do I restart a failed taskflow?"*
+- *"Compare how Informatica and My Product handle proxies."*
+
+With several products installed, Claude searches those you name. If you name none and it is unclear, it asks or searches
+several and keeps the answers apart. Claude uses new documents as soon as a sync ends; no restart is needed.
+
+On the command line:
+
+```
+uv run kb search "restart a failed taskflow" --in informatica
+uv run kb read informatica:1ee6eb9fbf-4d1d60583615 --neighbors 1
+```
+
+`--in` is needed only with several products, and may be repeated. **"Low relevance"** in the results means the
+documentation may not cover your question.
+
 ## Add or update documents
 
-1. Copy files into the knowledge base's folder. Delete or replace old ones there. For Informatica that is `documents/`.
+1. Copy files into the knowledge base's folder, such as `knowledge-bases/informatica/documents/`. Delete or replace old
+   ones there. Subfolders become collections, which you can search separately.
 2. Run:
 
    ```
@@ -43,6 +64,9 @@ uv run kb add my-product "D:\My Documents\Product guides"
 uv run kb remove my-product product-guides
 ```
 
+Titles, descriptions and other names are in the knowledge base's `kb.json`. Good ones help Claude choose the right
+product.
+
 A folder can belong to only one knowledge base, so products never mix. Removing one never deletes your files.
 
 ## Go back
@@ -60,7 +84,7 @@ This returns to the previous version. The live version and the two before it are
 |---|---|
 | `uv run kb status` | All knowledge bases |
 | `uv run kb status informatica` | Its folders, versions, disk space, and documents that need attention |
-| `uv run kb test informatica` | How often search finds the right passage |
+| `uv run kb test informatica` | How often search finds the right passage, and whether it warns about questions it cannot answer |
 | `uv run kb doctor` | A thorough check |
 
 Something wrong? See [TROUBLESHOOTING.md](TROUBLESHOOTING.md).

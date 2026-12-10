@@ -1,8 +1,17 @@
 {
   "mcpServers": {
-    "informatica-docs": {
+    "product-knowledge": {
       "command": "uv",
-      "args": ["run", "--quiet", "--no-sync", "--directory", "${CLAUDE_PROJECT_DIR:-.}", "rag-mcp"]
+      "args": [
+        "run",
+        "--quiet",
+        "--no-sync",
+        "--directory",
+        "${CLAUDE_PROJECT_DIR:-.}",
+        "python",
+        "-m",
+        "knowledge_engine.interfaces.mcp"
+      ]
     }
   }
 }
