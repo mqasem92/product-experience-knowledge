@@ -251,15 +251,16 @@ def _check_may_update(kb: KnowledgeBase, uid: str) -> None:
 
 def _go_live(kb: KnowledgeBase, index: Path, manifest: dict) -> None:
     number, versions = manifest["version"]["number"], kb.versions
+    live = versions.current()
     if number in versions.numbers():  # installed before
         here = versions.folder / str(number) / _INDEX
         if not here.is_file() or sha256_file(here) != manifest["files"][_INDEX]["sha256"]:
             raise KnowledgeError(f"version {number} of {kb.id!r} is already here, with other content; nothing was changed",
                                  f"if it is damaged: delete the folder {here.parent} and install again")
-        versions.switch_to(number)
-        return
+        if live is None or number >= live.number:
+            versions.switch_to(number)
+            return
     if number < versions.next_number():
-        live = versions.current()
         raise KnowledgeError(f"the package holds version {number} of {kb.id!r}, which is older than what you have"
                              + (f" (version {live.number})" if live else "") + "; nothing was changed",
                              f"to go back to an earlier version: kb rollback {kb.id}")

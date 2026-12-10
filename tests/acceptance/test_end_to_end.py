@@ -81,5 +81,5 @@ def test_two_products_from_documents_to_another_project(author, tmp_path):
     other.kb("rollback", "garden")
     assert "tulips.md" not in other.ask("search_knowledge", query="tulips", knowledge_bases=["garden"])
     other.kb("install", packages / "garden-v2.kb.zip")
-    other.kb("install", packages / "garden-v1.kb.zip", code=1)  # an older one is refused
+    assert "older than what you have (version 2)" in other.kb("install", packages / "garden-v1.kb.zip", code=1)
     assert "No problems found" in other.kb("doctor")
