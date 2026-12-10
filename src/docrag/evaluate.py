@@ -31,7 +31,7 @@ def _pct(xs, p):
 
 def run(path: Path, k: int = 10, out: Path | None = None, index_path: Path = config.INDEX_PATH,
         quiet: bool = False) -> dict:
-    qs = [json.loads(l) for l in path.read_text().splitlines() if l.strip()]
+    qs = [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
     eng = Engine(index_path)
     t = time.perf_counter()
     eng.warmup()
@@ -62,8 +62,8 @@ def run(path: Path, k: int = 10, out: Path | None = None, index_path: Path = con
     if not quiet:
         print(report)
     if out:
-        out.write_text(report)
-        (out.with_suffix(".json")).write_text(json.dumps(results, indent=1))
+        out.write_text(report, encoding="utf-8")
+        (out.with_suffix(".json")).write_text(json.dumps(results, indent=1), encoding="utf-8")
         print(f"\nreport written to {out}")
     return results
 

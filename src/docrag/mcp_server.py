@@ -13,6 +13,7 @@ import traceback
 
 from . import __version__
 from .search import MODES, Engine, est_tokens, format_hits
+from .stdio import force_utf8
 
 SERVER_INFO = {"name": "informatica-docs", "version": __version__}
 DEFAULT_PROTOCOL = "2025-06-18"
@@ -140,6 +141,7 @@ class Server:
 
 
 def main():
+    force_utf8(protocol=True)
     srv = Server()
     out = sys.stdout
     for line in sys.stdin:

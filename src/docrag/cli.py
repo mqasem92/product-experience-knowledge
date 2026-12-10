@@ -8,6 +8,7 @@ import urllib.request
 from pathlib import Path
 
 from . import config
+from .stdio import force_utf8
 
 MODEL_FILES = {  # Xenova ONNX export of BAAI/bge-small-en-v1.5 (MIT). Pinned by SHA-256.
     "model_quantized.onnx": ("onnx/model_quantized.onnx", "6c9c6101a956d62dfb5e7190c538226c0c5bb9cb27b651234b6df063ee7dbfe4"),
@@ -96,7 +97,7 @@ def cmd_stats(a):
 def cmd_export(a):
     from .bundle import export
     out = export(Path(a.out) if a.out else None, index_only=a.index_only, run_eval=not a.no_eval, archive=a.archive)
-    m = json.loads((out / "manifest.json").read_text())
+    m = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
     ev = (m.get("evaluation") or {}).get("modes", {}).get("hybrid")
     print(f"exported {m['kind']} -> {out}")
     print(f"  index generation {m['index']['generation']}, {m['index']['documents']} documents, "
@@ -129,6 +130,7 @@ def cmd_eval(a):
 
 
 def main(argv=None):
+    force_utf8()
     p = argparse.ArgumentParser(prog="rag", description="Local RAG over Informatica docs")
     sub = p.add_subparsers(dest="cmd", required=True)
 

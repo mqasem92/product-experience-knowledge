@@ -32,7 +32,7 @@ def check(ok: bool, msg: str, detail: str = ""):
 
 def rag(bundle: Path, *args, offline=True) -> subprocess.CompletedProcess:
     cmd = [UV, "run", "--quiet", "--frozen", "--offline", "--directory", str(bundle), "rag", *args]
-    return subprocess.run((OFFLINE if offline else []) + cmd, capture_output=True, text=True, env=CLEAN_ENV)
+    return subprocess.run((OFFLINE if offline else []) + cmd, capture_output=True, encoding="utf-8", env=CLEAN_ENV)
 
 
 def kb_export(index: Path, out: Path, *extra) -> Path:
@@ -40,7 +40,7 @@ def kb_export(index: Path, out: Path, *extra) -> Path:
     env = {**CLEAN_ENV, "DOCRAG_INDEX": str(index)}
     r = subprocess.run(OFFLINE + [UV, "run", "--quiet", "--frozen", "--directory", str(KB), "rag", "export",
                                   "--index-only", "--no-eval", "--out", str(out), *extra],
-                       capture_output=True, text=True, env=env)
+                       capture_output=True, encoding="utf-8", env=env)
     assert r.returncode == 0, r.stderr + r.stdout
     return out
 
@@ -55,8 +55,8 @@ class Mcp:
 
     def __init__(self, bundle: Path, log: Path):
         cmd = OFFLINE + [UV, "run", "--quiet", "--frozen", "--offline", "--directory", str(bundle), "rag-mcp"]
-        self.p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=open(log, "w"),
-                                  text=True, env=CLEAN_ENV)
+        self.p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=open(log, "w", encoding="utf-8"),
+                                  encoding="utf-8", env=CLEAN_ENV)
         self.n = 0
         self.rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t"}})
         self.p.stdin.write(json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}) + "\n")
@@ -91,7 +91,7 @@ def main():
     check(not pdfs and not (bundle / "documents").exists(), "bundle contains no PDFs / documents folder")
     t0 = time.perf_counter()
     r = subprocess.run([UV, "sync", "--frozen", "--quiet", "--directory", str(bundle)], capture_output=True,
-                       text=True, env=CLEAN_ENV)
+                       encoding="utf-8", env=CLEAN_ENV)
     check(r.returncode == 0, f"uv sync --frozen ({time.perf_counter() - t0:.1f}s)", r.stderr)
     size = sum(p.stat().st_size for p in bundle.rglob("*") if p.is_file() and ".venv" not in p.parts)
     print(f"      bundle size without .venv: {size / 1e6:.1f} MB; archive {archive.stat().st_size / 1e6:.1f} MB")
@@ -126,7 +126,7 @@ def main():
     new.save(kb_scratch / "documents" / "Integration Cloud" / "NEW_MappingsExcerpt_en.pdf")
     sync(kb_scratch / "documents", kb_scratch / "docrag.sqlite", log=lambda m: None)
     upd = kb_export(kb_scratch / "docrag.sqlite", tmp / "update-g3")
-    um = json.loads((upd / "manifest.json").read_text())
+    um = json.loads((upd / "manifest.json").read_text(encoding="utf-8"))
     check(um["kind"] == "index-update" and sorted(p.name for p in upd.iterdir()) == ["docrag.sqlite", "manifest.json"],
           f"index-only export: {um['index']['size'] / 1e6:.1f} MB, generation {um['index']['generation']}")
 
@@ -162,9 +162,9 @@ def main():
         (d / "docrag.sqlite").write_bytes(bytes(b))
 
     def manifest_edit(d, fn):
-        m = json.loads((d / "manifest.json").read_text())
+        m = json.loads((d / "manifest.json").read_text(encoding="utf-8"))
         fn(m)
-        (d / "manifest.json").write_text(json.dumps(m))
+        (d / "manifest.json").write_text(json.dumps(m), encoding="utf-8")
 
     def wrong_model_in_file(d):  # manifest claims the right model, the database itself says otherwise
         con = sqlite3.connect(d / "docrag.sqlite")
@@ -213,12 +213,12 @@ def main():
     r = rag(bundle, "verify")
     check(r.returncode == 0, "rag verify after rollback (manifest restored)", r.stdout)
     readme = bundle / "README.md"
-    readme.write_text(readme.read_text() + "x")
+    readme.write_text(readme.read_text(encoding="utf-8") + "x", encoding="utf-8")
     r = rag(bundle, "verify")
     check(r.returncode != 0 and "README.md" in r.stdout, "rag verify detects a modified bundle file")
 
     mcp.close()
-    reloads = [l.strip() for l in log.read_text().splitlines() if l.startswith("docrag:")]
+    reloads = [l.strip() for l in log.read_text(encoding="utf-8").splitlines() if l.startswith("docrag:")]
     print("\nMCP server log:\n  " + "\n  ".join(reloads))
     shutil.rmtree(tmp)
     failed = [m for ok, m in results if not ok]

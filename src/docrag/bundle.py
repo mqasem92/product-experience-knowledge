@@ -65,7 +65,7 @@ def _evaluation(db: Path) -> dict | None:
     if not qfile.exists():
         return None
     from . import evaluate
-    n = sum(1 for line in qfile.read_text().splitlines() if line.strip())
+    n = sum(1 for line in qfile.read_text(encoding="utf-8").splitlines() if line.strip())
     return {"measured_at": _now(), **evaluate.summary(evaluate.run(qfile, index_path=db, quiet=True), n)}
 
 
@@ -101,7 +101,7 @@ def export(out: Path | None = None, index_only: bool = False, run_eval: bool = T
             if doc.exists():
                 shutil.copy2(doc, tmp / "README.md")
             (tmp / ".mcp.json").write_text(json.dumps(BUNDLE_MCP, indent=2) + "\n")
-            (tmp / ".gitignore").write_text(BUNDLE_GITIGNORE)
+            (tmp / ".gitignore").write_text(BUNDLE_GITIGNORE, encoding="utf-8")
             rel = "index/docrag.sqlite"
 
         db = tmp / rel
@@ -141,7 +141,7 @@ def export(out: Path | None = None, index_only: bool = False, run_eval: bool = T
 
 # --------------------------------------------------------------------------- consumer side
 def load_manifest(path: Path = config.MANIFEST_PATH) -> dict | None:
-    return json.loads(path.read_text()) if path.exists() else None
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
 def verify(root: Path = config.ROOT) -> tuple[bool, list[str]]:
