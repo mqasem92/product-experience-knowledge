@@ -550,7 +550,7 @@ Order: 0 → 1 → 2 → 3 → 4 → 5 → 6. Each phase ends with a tested Git 
 **Accept when:** section 13 targets are met and you complete the daily tasks using only the quick start.
 
 **Built differently from this plan:**
-- D-5: macOS is tested on GitHub's computers, not by a person. Claude Code on a Mac was not tried.
+- D-5: macOS is tested on GitHub's computers, where Claude Code was also seen to connect. The check on your own Mac is in `docs/TWO-COMPUTERS.md`.
 - The "low relevance" target (80% of unrelated questions) is met for Informatica but not for MuleSoft, where most test questions were about similar products. Accepted as a known issue (KI-11).
 
 **Later, separately approved:** Builder integration, further products.

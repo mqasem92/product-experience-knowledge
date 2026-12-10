@@ -61,7 +61,8 @@ replace programs in use. Without closing it: `uv run --no-sync python -m pytest`
 
 The workflow *Platform check* runs the tests on a clean Mac and a clean Windows computer at GitHub. Start it by hand,
 before a release: `gh workflow run platform-check.yml`. It has no knowledge bases, because they are not in Git, so the
-tests of search quality are skipped there.
+tests of search quality are skipped there. It then exchanges invented knowledge bases between the two computers, in both
+directions (`tests/exchange.py`).
 
 ## Releases
 

@@ -2,7 +2,9 @@
 
 ## 1.0.0 (2026-12-11): Phase 6, first release
 
-- Runs on Macs with Apple silicon.
+- Runs on Macs with Apple silicon. New guide: using Windows and a Mac.
+- Fixed: in a copy of the project on a second computer, only the first package of a knowledge base could be installed.
+- Fixed: installing a package there changed `kb.json`, which could get in the way of `git pull`.
 - Fixed: installing an older package could take a knowledge base back to that version. It is now refused, as documented.
 - The integration guide is complete in itself: installation, several products, updates and compatibility.
 - A quick start in the README. Commands in the documentation are the same everywhere and safe while Claude Code is open.

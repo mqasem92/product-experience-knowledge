@@ -47,6 +47,7 @@ The first time you open Claude Code here, approve the `product-knowledge` server
 | Document | For |
 |---|---|
 | [User guide](docs/USER-GUIDE.md) | Everyday tasks |
+| [Windows and Mac](docs/TWO-COMPUTERS.md) | Setting up a Mac, and using both |
 | [Troubleshooting](docs/TROUBLESHOOTING.md) | What messages mean and what to do |
 | [Integration guide](docs/INTEGRATION-GUIDE.md) | Using the knowledge in other projects |
 | [MCP reference](docs/MCP-REFERENCE.md) | The tools an assistant uses |

@@ -141,6 +141,8 @@ Install a newer package the same way to update, also while Claude Code is open. 
 
 Setting up another project: [integration guide](INTEGRATION-GUIDE.md).
 
+Your own Windows and Mac: [using two computers](TWO-COMPUTERS.md).
+
 ## Back up
 
 Copy the folder `knowledge-bases/` to another disk or computer, after a sync you want to keep. It holds everything that

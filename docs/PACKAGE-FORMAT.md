@@ -59,7 +59,7 @@ nothing is changed.
 | 4 | **Consistent**: the index belongs to the knowledge base and version the manifest names | Refused |
 | 5 | **Sound**: the database passes its checks | Refused as damaged |
 | 6 | **Same product**: if a knowledge base with this `id` is there, its `uid` is the same | Refused |
-| 7 | **May be updated**: it is not one that is maintained on this computer | Refused |
+| 7 | **May be updated**: its live version came from a package, not from a sync on this computer | Refused |
 | 8 | **Not older**, and not the same version with other content | Refused |
 
 | What is installed | Result |
@@ -68,7 +68,7 @@ nothing is changed.
 | An earlier version | Updated. Versions may be skipped |
 | This version, live | Nothing to do |
 | This version, but rolled back from | Live again |
-| Its `kb.json`, without an index (a fresh Git copy of the project) | The index is restored. It stays maintained there |
+| Its `kb.json`, without an index (a fresh Git copy of the project) | The index is restored. Later packages update it, until it is synced there |
 
 ## How it is installed
 

@@ -161,7 +161,7 @@ Release 1.0:
 | MCP | Standard input and output; protocol 2024-11-05 to 2025-11-25 |
 | Python | 3.12 or later; uv installs it |
 | Windows | Windows 11, x64: fully tested |
-| Mac with Apple silicon, macOS 14 or later | All automatic tests pass on macOS 15. Not tried there: Claude Code, and the real packages |
+| Mac with Apple silicon, macOS 14 or later | Tested on clean machines with macOS 15: installation, all automatic tests, Claude Code connecting, and packages from Windows (and from a Mac on Windows) |
 | Mac with Intel processor | Does not work: a component is no longer made for it |
 | Linux | Not tested |
 

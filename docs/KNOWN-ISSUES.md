@@ -8,7 +8,7 @@ What does not work well today. What is to be done about it, and other future wor
 | KI-6 | A new edition of a guide loses references to passages whose text changed, and all of them if its name changed in more than the date | By design |
 | KI-12 | Test questions name pages. If a new edition moves pages, search quality seems to drop although it has not | [B-14](BACKLOG.md) |
 | KI-13 | Packages are not signed: a checksum detects damage, not forgery | [B-15](BACKLOG.md) |
-| KI-7 | Macs: the automatic tests pass on Apple silicon (macOS 15), but Claude Code and the real knowledge bases were not tried there. Macs with Intel processors do not work, because the embedding runtime is no longer made for them. Linux is not tested | By design |
+| KI-7 | Macs with Intel processors do not work, because the embedding runtime is no longer made for them. macOS 14 and Linux are not tested. On Macs, results differ slightly from Windows, because the processors calculate differently; as many test questions are answered, but MuleSoft gets 2 wrong "low relevance" warnings in 34 instead of 1 | By design |
 | KI-8 | A PDF damaged in the middle, but with its end in place, may be indexed with text missing | [B-3](BACKLOG.md) |
 | KI-9 | While a zip or subfolder cannot be opened, nothing is removed from that source | By design; [B-4](BACKLOG.md) |
 | KI-10 | Rebuilding the Informatica index from nothing scores 91% instead of 92%: vectors made now differ slightly. A normal sync keeps the existing ones | [B-2](BACKLOG.md) |

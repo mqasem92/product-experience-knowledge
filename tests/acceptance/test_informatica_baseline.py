@@ -70,6 +70,8 @@ def test_new_parser_gives_the_same_passages(searcher):
     con = searcher._index.con
     documents = {r["content_sha256"]: r["id"] for r in con.execute("SELECT id, content_sha256 FROM documents")}
     for source in searcher.kb.sources:
+        if not searcher.kb.source_path(source).is_dir():
+            pytest.skip("the documents are not on this computer")
         for item in open_source(source, searcher.kb.folder).discover().items:
             data = item.read()
             document_id = documents.pop(hashlib.sha256(data).hexdigest(), None)

@@ -26,7 +26,7 @@ Start with `uv run --no-sync kb doctor`.
 | `the package is damaged` | Copy or download it again |
 | `the package uses index format …` or `another embedding model` | The two sides have different engine versions. Update the older one |
 | `the package is for another knowledge base that is also called …` | Two products have the same name. Ask whoever made the package |
-| `is maintained on this computer` | You sync this one yourself, so packages cannot overwrite it |
+| `is maintained on this computer` | You sync this one on this computer, so packages cannot overwrite it. With two computers: [see here](TWO-COMPUTERS.md#keep-in-mind) |
 | `came in a package` | It cannot be synced. Install a newer package |
 | `could not be installed completely` | The message says which version is live now. Close Claude Code and install again |
 | `current.json is damaged` | Run the `kb rollback` command in the message |
