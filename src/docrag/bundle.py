@@ -28,6 +28,10 @@ def _now() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%S")
 
 
+def _write(path: Path, text: str):
+    path.write_text(text, encoding="utf-8", newline="\n")  # same bytes on every platform
+
+
 def _snapshot(src: Path, dst: Path):
     """Consistent copy of a (possibly live) SQLite database via the online backup API."""
     dst.parent.mkdir(parents=True, exist_ok=True)
@@ -100,8 +104,8 @@ def export(out: Path | None = None, index_only: bool = False, run_eval: bool = T
             doc = config.ROOT / "docs" / "INTEGRATION.md"
             if doc.exists():
                 shutil.copy2(doc, tmp / "README.md")
-            (tmp / ".mcp.json").write_text(json.dumps(BUNDLE_MCP, indent=2) + "\n")
-            (tmp / ".gitignore").write_text(BUNDLE_GITIGNORE, encoding="utf-8")
+            _write(tmp / ".mcp.json", json.dumps(BUNDLE_MCP, indent=2) + "\n")
+            _write(tmp / ".gitignore", BUNDLE_GITIGNORE)
             rel = "index/docrag.sqlite"
 
         db = tmp / rel
@@ -122,7 +126,7 @@ def export(out: Path | None = None, index_only: bool = False, run_eval: bool = T
         if not index_only:
             manifest["files"] = {p.relative_to(tmp).as_posix(): compat.sha256_file(p)
                                  for p in sorted(tmp.rglob("*")) if p.is_file() and p != db}
-        (tmp / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n")
+        _write(tmp / "manifest.json", json.dumps(manifest, indent=1) + "\n")
 
         if out.exists():
             out.rmdir()
@@ -244,7 +248,7 @@ def apply_update(pkg: Path, force: bool = False, log=print) -> dict:
         local["index"] = {**man["index"], "file": "index/docrag.sqlite"}
         local["evaluation"] = man.get("evaluation")
         local["index_applied_at"] = _now()
-        config.MANIFEST_PATH.write_text(json.dumps(local, indent=1) + "\n")
+        _write(config.MANIFEST_PATH, json.dumps(local, indent=1) + "\n")
     new = compat.index_summary(dst)
     log(f"index updated: generation {cur['generation'] if cur else '-'} -> {new['generation']}, "
         f"{cur['documents'] if cur else 0} -> {new['documents']} documents, {new['chunks']} chunks. "

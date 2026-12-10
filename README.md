@@ -16,13 +16,15 @@ documents/ (PDF, zip) ─► pypdfium2 text + PDF outline ─► section-aware c
 Prerequisite: [uv](https://docs.astral.sh/uv/) (`curl -LsSf https://astral.sh/uv/install.sh | sh`).
 
 ```bash
-git clone <repo> && cd local-rag-poc
-uv sync          # one-time: installs Python 3.12 + 4 packages (needs internet once)
+git clone https://github.com/mqasem92/product-experience-knowledge.git && cd product-experience-knowledge
+uv sync              # one-time: installs Python 3.12 and the packages (needs internet once)
+uv run rag fetch-model   # one-time: downloads the embedding model (34 MB, checksum verified)
+# then restore documents/ and index/ from your backup, or put PDFs in documents/ and run: uv run rag index
 claude           # open Claude Code here; approve the "informatica-docs" MCP server once if prompted
 ```
 
-The prebuilt index (`index/docrag.sqlite`, 33 MB) and the embedding model (`models/`, 34 MB) are in
-the repo, so **no indexing and no model download are needed**. After `uv sync` everything runs offline.
+**Git holds code and documentation only.** Source PDFs, the index, the model and exported packages are kept out, so
+back them up separately. After setup everything runs offline.
 
 ## Usage
 
@@ -56,7 +58,7 @@ See **[docs/INTEGRATION.md](docs/INTEGRATION.md)**.
 ### Adding / updating documents
 
 Drop PDFs (or a zip of PDFs) anywhere under `documents/` — the top-level folder is used as the
-`collection` filter — then run `uv run rag index` and commit `index/docrag.sqlite`.
+`collection` filter — then run `uv run rag index`.
 
 - Change detection: size + mtime (zip members: size + CRC), confirmed by SHA-256, so a fresh clone
   with new mtimes only re-hashes (~0.1 s) and re-indexes nothing.
@@ -100,10 +102,11 @@ See `eval/report.md` for the full report.
 ```
 src/docrag/   config · extract (PDF→chunks) · embed (ONNX) · index (SQLite + sync) · search · cli · mcp_server · evaluate
               compat (compatibility + integrity checks) · bundle (export / verify / apply-update / rollback)
-index/        docrag.sqlite (prebuilt, committed)
-models/       bundled embedding model
+index/        docrag.sqlite (not in Git)
+models/       embedding model (not in Git)
 eval/         questions.jsonl (ground truth), report.md
-scripts/      test_incremental.py · test_bundle.py
+scripts/      baseline.py · test_encoding.py · test_incremental.py · test_bundle.py
+patches/      fixes packaged for other projects
 docs/         INTEGRATION.md (consumer setup + update workflow)
 dist/         exported bundles (git-ignored)
 .mcp.json     Claude Code MCP registration · CLAUDE.md  usage instructions for Claude

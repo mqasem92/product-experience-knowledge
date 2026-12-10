@@ -1,6 +1,6 @@
 # Target Architecture and Implementation Plan
 
-Date: 2026-12-10. Status: **proposal, awaiting approval**. Nothing has been implemented.
+Date: 2026-12-10. Status: **approved 2026-12-10; Phase 0 done, awaiting review**. Each later phase needs its own approval. D-1 was approved as a separate package; installing it is left to you (`patches/builder-0.2.1/`).
 Evidence base: `CURRENT-STATE-ASSESSMENT.md` (finding numbers such as P-1 refer to it) and the checks in [Appendix A](#appendix-a-checks-run-for-this-plan).
 
 ---
@@ -145,7 +145,7 @@ create ──► add sources ──► sync ──► published version ──�
 ```
 
 - Each successful sync that changes something publishes the **next version number**. A sync with no changes publishes nothing.
-- The **current and two previous versions** are kept.
+- The **current and two previous versions** are kept (requirement 3.4).
 - A rollback does not change the sources: the next sync brings the newer content back. The command says so.
 - An **installed** knowledge base (no `kb.json`) is read-only. An **authored** one cannot be overwritten by an install.
 
@@ -174,6 +174,23 @@ These are run as `uv run kb …`. For local files: drop them in `knowledge-bases
 informatica   v3   57 documents    synced 3 days ago    healthy
 mulesoft      v1   212 documents   synced today         2 pages failed, older copies kept
 ```
+
+### 3.4 Requirement: version retention and cleanup
+
+Added on approval of Phase 0. Without this, every sync would leave a full index behind (33 MB each for Informatica).
+
+| # | Requirement | Phase |
+|---|---|---|
+| RET-1 | Keep the live version and the two before it, per knowledge base. One setting changes the number; at least one previous version is always kept | 2 |
+| RET-2 | Clean up automatically after a successful sync or install, and at no other time. A failed sync deletes nothing but its own unfinished files | 2, 4 |
+| RET-3 | Never delete the live version, or one still in use. On Windows a file in use is left and retried at the next cleanup, without an error | 2 |
+| RET-4 | Remove unfinished files left by a crash at the next sync | 2 |
+| RET-5 | Report what was removed. `kb status` shows versions and disk space; `kb cleanup --preview` shows what would go | 2 |
+| RET-6 | Installed knowledge bases follow the same rules | 4 |
+| RET-7 | Delete downloaded pages that no kept version uses | 5 |
+| RET-8 | Never delete source documents or exported packages. `kb doctor` lists old packages so you can | 4 |
+
+Packages that Product Experience Builder archives are outside this engine; to be covered in the Builder phase.
 
 ---
 
@@ -472,9 +489,10 @@ Order: 0 → 1 → 2 → 3 → 4 → 5 → 6. Each phase ends with a tested Git 
 ### Phase 2: Reliable sync
 - Connector contract; `folder` connector; PDF and Markdown parsers; sync steps and failure rules.
 - `kb create`, `add`, `remove`, `sync`, `rollback`.
+- Version retention and cleanup (RET-1 to RET-5).
 - Indexing speed-up (see 13.3).
 
-**Accept when:** every row in 5.2 has a passing test; an interrupted sync leaves search working; Informatica sync reports no changes; a Markdown knowledge base is created using commands only.
+**Accept when:** every row in 5.2 has a passing test; an interrupted sync leaves search working; Informatica sync reports no changes; a Markdown knowledge base is created using commands only; after five syncs exactly three versions remain, and cleanup passes with a session open.
 
 ### Phase 3: Unified MCP
 - Three tools, product choice, multi-product results, low-relevance warning.
@@ -483,11 +501,12 @@ Order: 0 → 1 → 2 → 3 → 4 → 5 → 6. Each phase ends with a tested Git 
 **Accept when:** the right product is searched in all test prompts; no search silently defaults to a product; versions switch during a live Windows session.
 
 ### Phase 4: Packages
-- Export, install, verify, rollback; engine package; integration contract.
+- Export, install, verify, rollback; engine package; integration contract; retention for installed knowledge bases (RET-6, RET-8).
 
 **Accept when:** every row in section 7's table passes; a package installs in a clean folder with the network disconnected (engine already set up); updating works with a session open.
 
 ### Phase 5: Online sources
+- Download cache cleanup (RET-7).
 - Safe downloader; `web-pages`, `llms-txt`, `manifest`; HTML parser; approval preview.
 - Pilot with your approved source, and 25 to 40 test questions for it.
 
