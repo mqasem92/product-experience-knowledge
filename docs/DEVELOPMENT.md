@@ -8,7 +8,7 @@
 | `src/knowledge_engine/sources/` | Finding documents: one module per kind of source |
 | `src/knowledge_engine/parsing/` | Reading documents: one module per file format |
 | `src/knowledge_engine/syncing/` | Bringing the index up to date |
-| `src/knowledge_engine/lifecycle/` | Knowledge bases, versions, health checks |
+| `src/knowledge_engine/lifecycle/` | Knowledge bases, versions, packages, health checks |
 | `src/knowledge_engine/retrieval/` | Search in one (`search.py`) and several (`library.py`) knowledge bases, result formatting |
 | `src/knowledge_engine/evaluation/` | Search quality measurement |
 | `src/knowledge_engine/interfaces/` | The `kb` command and the MCP server |

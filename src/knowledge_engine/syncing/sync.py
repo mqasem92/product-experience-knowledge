@@ -26,6 +26,7 @@ from ..evaluation import benchmark
 from ..files import sha256_file
 from ..indexing import store
 from ..indexing.embedder import Embedder
+from ..indexing.references import without_release
 from ..lifecycle.knowledge_base import KnowledgeBase
 from ..lifecycle.state import SyncState
 from ..lifecycle.versions import Version
@@ -54,6 +55,7 @@ class Report:
     added: list[str] = field(default_factory=list)
     changed: list[str] = field(default_factory=list)
     moved: list[str] = field(default_factory=list)
+    replaced: list[str] = field(default_factory=list)     # by the next edition of the same guide
     removed: list[str] = field(default_factory=list)
     duplicates: list[str] = field(default_factory=list)   # new copies of a document that is indexed once
     failed: list[str] = field(default_factory=list)       # "file: reason"
@@ -63,6 +65,8 @@ class Report:
     parsed: int = 0                                       # documents read and divided into passages
     embedded: int = 0                                     # passages sent through the model
     reused: int = 0                                       # new passages whose vector was already known
+    references_kept: int = 0                              # passages of replaced documents whose text is the same
+    references_lost: int = 0
     quality: float | None = None                          # share of test questions answered in the top 5
     quality_before: float | None = None
     version: int | None = None                            # live after the sync
@@ -121,6 +125,7 @@ class _Sync:
         self.incomplete: set[str] = set()         # sources that could not be listed completely
         # the result
         self.after: dict[Place, str] = {}         # what the index will hold
+        self.replaced: dict[str, str] = {}        # content sha256 of a removed document -> of its next edition
         self.parsed: dict[str, ParsedDocument] = {}
         self.media_types: dict[str, str] = {}     # of the parsed ones
 
@@ -130,15 +135,19 @@ class _Sync:
 
     def run(self) -> Report:
         start = time.perf_counter()
+        if self.kb.installed:
+            raise KnowledgeError(f"{self.kb.id!r} came in a package", "to update it: kb install <package>")
         if not self.kb.sources:
             raise KnowledgeError(f"{self.kb.id!r} has no sources", f"add one: kb add {self.kb.id} <folder>")
         if not self.preview:
             self.kb.versions.remove_unfinished()
         self._open_live()
         self._discover()
+        self._find_next_editions()
         self._guard()
         if not self.preview:
             self._parse()
+            self._find_next_editions()  # again, as some may have turned out to be unreadable
         self._describe()
         if not self.preview:
             if self._is_changed():
@@ -220,13 +229,39 @@ class _Sync:
         else:
             self.after.pop(place, None)
 
+    def _find_next_editions(self) -> None:
+        """A guide that is gone, while one with the same name but for its release date is there, was replaced by it."""
+        self.replaced = {}
+        remaining, configured = set(self.after.values()), {s["id"] for s in self.kb.sources}
+
+        def group(places) -> dict[tuple[str, str], set[str]]:
+            groups = defaultdict(set)
+            for place, content in places:
+                if name := without_release(place[1].rsplit("/", 1)[-1]):
+                    groups[place[0], name].add(content)
+            return groups
+
+        gone = group((p, sha) for p, sha in self.before.items()
+                     if p not in self.after and sha not in remaining and p[0] in configured)
+        new = group((p, self.after.get(p) or self.found.get(p) or str(p)) for p in {*self.after, *self.failed})
+        for guide, old in gone.items():
+            if len(old) != 1 or len(new.get(guide, ())) != 1:
+                continue  # none, or not clear which
+            (old_sha,), (new_sha,) = old, new[guide]
+            if new_sha in remaining:
+                self.replaced[old_sha] = new_sha
+            else:  # it cannot be read: keep the edition that can
+                kept = [p for p, sha in self.before.items() if sha == old_sha]
+                self.after |= {p: old_sha for p in kept if p not in self.after}
+                self.report.warnings.append(f"{self._name(kept[0])} is kept, because its next edition could not be read")
+
     # ------------------------------------------------------------ 3. is it plausible?
     def _guard(self) -> None:
         remaining = set(self.after.values())
         for source_id in [s["id"] for s in self.kb.sources]:
             places = [p for p in self.before if p[0] == source_id]
             had = {self.before[p] for p in places}
-            lost = {self.before[p] for p in places if p not in self.after} - remaining
+            lost = {self.before[p] for p in places if p not in self.after} - remaining - set(self.replaced)
             if not lost or self.accept_removals:
                 continue
             if lost == had or (len(lost) > _MAX_REMOVED and len(lost) > _MAX_REMOVED_SHARE * len(had)):
@@ -302,11 +337,12 @@ class _Sync:
                 r.moved.append(f"{self._name(old_places[sha][0])} -> {self._name(place)}")
             elif sha in self.existing or main[sha] != place:
                 r.duplicates.append(f"{self._name(place)} = {self._name(main[sha])}")
-            else:
+            elif sha not in self.replaced.values():
                 r.added.append(self._name(place))
         for place, sha in sorted(self.before.items()):
-            if place not in self.after and not (sha in remaining and all(p not in self.after for p in old_places[sha])):
+            if place not in self.after and sha not in self.replaced and not (sha in remaining and all(p not in self.after for p in old_places[sha])):
                 r.removed.append(self._name(place))
+        r.replaced += sorted(f"{self._name(old_places[old][0])} -> {self._name(main[new])}" for old, new in self.replaced.items())
         for place, reason in sorted(self.failed.items()):
             kept = "; its earlier content is kept" if place in self.before else ""
             r.failed.append(f"{self._name(place)}: {reason}{kept}")
@@ -351,7 +387,7 @@ class _Sync:
 
     def _reason(self) -> str:
         r = self.report
-        what = {"added": r.added, "changed": r.changed, "moved": r.moved, "removed": r.removed}
+        what = {"replaced": r.replaced, "added": r.added, "changed": r.changed, "moved": r.moved, "removed": r.removed}
         return "sync: " + (", ".join(f"{len(v)} {k}" for k, v in what.items() if v) or
                            ("rebuilt" if self.rebuild else "updated"))
 
@@ -363,6 +399,8 @@ class _Sync:
                         "SET type = excluded.type, label = excluded.label, url = excluded.url",
                         (s["id"], s["type"], s.get("label", s["id"]), s.get("url")))
 
+        old_passages = {sha: [r[0] for r in con.execute("SELECT key FROM passages WHERE document_id = ?",
+                                                        (self.existing[sha].id,))] for sha in self.replaced}
         # The order matters: documents may exchange places, and keys are unique.
         moving = [sha for sha in documents if sha in self.existing and sha not in self.parsed
                   and self.existing[sha].key != keys[sha]]
@@ -376,6 +414,11 @@ class _Sync:
         for sha, parsed in self.parsed.items():
             if sha in documents:
                 changes.add(con, parsed, self.media_types[sha], documents[sha], keys[sha], sha)
+
+        for old, new in self.replaced.items():
+            same = changes.succeed(con, self.existing[old].key, old_passages[old], keys[new])
+            self.report.references_kept += same
+            self.report.references_lost += len(old_passages[old]) - same
 
         collections = {p: i.collection for p, i in self.items.items()}
         changes.set_locations(con, self.after, collections)

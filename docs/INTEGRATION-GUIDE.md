@@ -5,34 +5,31 @@ For projects that use this engine, such as Product Experience Builder.
 **Available** means implemented and tested. **Planned** means do not build on it yet. Until 1.0, a breaking change may
 still happen; it will be listed in the [changelog](../CHANGELOG.md).
 
-## At a glance
-
 | Capability | Status |
 |---|---|
 | Search through MCP | **Available** |
 | Search and status through commands, with JSON | **Available** |
-| Passage references that stay valid | **Available** |
+| Packages: export, verify, install, update, roll back | **Available** |
+| Passage references that stay valid, also across packages and quarterly guides | **Available** |
 | Converting the Builder's old passage numbers | **Available** |
-| Installing a knowledge base from a package (`kb install`) | Planned, Phase 4 |
-| Exporting packages (`kb export`) and checking them (`kb verify`) | Planned, Phase 4 |
-| Installing the engine without Git | Planned, Phase 4 |
 | Online documentation sources | Planned, Phase 5 |
 | macOS | Planned to be tested, Phase 6 |
 | Changing the Builder itself | Separate phase, not scheduled |
 
 **The Builder today** runs its own copy of the first engine, with its own index. Nothing here affects it.
 
-## Today: use the engine where it is
+## Choose one of two ways
 
-A project on the same computer can use this installation and all its knowledge bases. Two things to know:
+| | A. Share this installation | B. Own installation, with packages |
+|---|---|---|
+| For | Another project on the same computer | Another computer or person, or a project that must control its own versions |
+| Knowledge bases | The ones here | In a folder of its own, installed from packages |
+| Updated | When this project syncs | When it installs a package |
+| Setup | One entry in `.mcp.json` | About five minutes |
 
-- Run commands with `uv run --no-sync --directory <engine>`. Without `--no-sync`, a second session can fail to start on
-  Windows.
-- Other projects only need to read. Only this project should sync.
+## A. Share this installation
 
-### MCP
-
-In the other project's `.mcp.json`, with the engine's real path:
+Add to the other project's `.mcp.json`, with the engine's real path:
 
 ```json
 {
@@ -46,26 +43,83 @@ In the other project's `.mcp.json`, with the engine's real path:
 }
 ```
 
-Optionally, so Claude Code does not ask each time, in `.claude/settings.json`:
+Keep `--no-sync`: without it, a second session can fail to start on Windows. Only this project should sync.
+
+## B. Own installation
+
+You need [uv](https://docs.astral.sh/uv/), and the internet once.
+
+**1. Install the engine.** Get its code with Git, or with GitHub's *Download ZIP*. Then, in its folder:
+
+```
+uv sync --no-dev
+uv run --no-sync kb fetch-model
+```
+
+Without internet for the model: copy the folder `models/bge-small-en-v1.5` from another installation.
+
+**2. Choose a folder for the knowledge bases**, outside the engine, and name it in `KB_HOME`. It is created when needed.
+
+**3. Install the packages.** Give their full path:
+
+```powershell
+$env:KB_HOME = "C:\my-project\knowledge"
+uv run --no-sync --directory C:\knowledge-engine kb install C:\downloads\informatica-v3.kb.zip
+uv run --no-sync --directory C:\knowledge-engine kb doctor
+```
+
+**4. Add the MCP server** to `.mcp.json` as in A, with the engine's path and `KB_HOME`:
+
+```json
+      "env": { "KB_HOME": "C:/my-project/knowledge" }
+```
+
+The engine is reinstalled only when it changes: replace its code, close Claude Code, and run `uv sync --no-dev`. The
+knowledge bases are not affected.
+
+## Packages
+
+| Task | Command |
+|---|---|
+| Make a package, where the knowledge base is maintained | `kb export informatica [--to <folder>]` → `informatica-v3.kb.zip` |
+| Check one without installing | `kb verify <package>` |
+| Install it, or update to it | `kb install <package>` |
+| Go back, and forward again | `kb rollback informatica`, then `kb install <package>` again |
+| Remove an installed knowledge base | Close Claude Code and delete its folder |
+
+- **Nothing can break halfway.** A package that does not fit, or a blocked install, leaves the old version working.
+- **No restart.** Running sessions use a new version at their next search.
+- **Running an install twice is safe.** The second does nothing.
+- **Packages can be skipped.** Each is complete.
+- Both sides need the same index format and embedding model. `kb install` says so if not; then update the engine.
+
+The specification, with every check: [PACKAGE-FORMAT.md](PACKAGE-FORMAT.md).
+
+## MCP
+
+Tools, arguments and errors: [MCP reference](MCP-REFERENCE.md). **The text of results is for an assistant to read. Do
+not parse it**; use commands with `--json` instead.
+
+So that Claude Code does not ask each time, in `.claude/settings.json`:
 
 ```json
 { "permissions": { "allow": ["mcp__product-knowledge__search_knowledge", "mcp__product-knowledge__read_passage",
                              "mcp__product-knowledge__list_knowledge_bases"] } }
 ```
 
-Tools, arguments and errors: [MCP reference](MCP-REFERENCE.md). **The text of results is for an assistant to read. Do
-not parse it**; use the commands below instead.
+## Commands
 
-### Commands
+Run as `uv run --no-sync --directory <engine> kb …`. All accept `--json`. Text is UTF-8.
 
-All accept `--json`. Text is UTF-8.
-
-| Command | Gives |
+| Command | JSON |
 |---|---|
-| `kb status [name] --json` | `[{id, title, version, documents, passages, synced_at, checked_at, bytes, healthy, problems, attention, notes}]` |
-| `kb search "…" --in <name> --json` | `{question, results: [{knowledge_base, title, version, low_relevance, error, passages: […]}]}` |
-| `kb read <reference> --json` | `{reference, passages: […]}` |
-| `kb test <name> --json` | `{knowledge_base, version, questions, modes, relevance_warnings}` |
+| `kb status [name]` | `[{id, title, version, installed, documents, passages, synced_at, checked_at, bytes, healthy, problems, attention, notes}]` |
+| `kb search "…" --in <name>` | `{question, results: [{knowledge_base, title, version, low_relevance, error, passages: […]}]}` |
+| `kb read <reference>` | `{reference, passages: […]}` |
+| `kb install <package>` | `{id, title, version, previous, changed}`. `changed` is false if that version was live already |
+| `kb verify <package>` | `{valid, manifest}` |
+| `kb export <name>` | `{package, knowledge_base, version, bytes, sha256}` |
+| `kb test <name>` | `{knowledge_base, version, questions, modes, relevance_warnings}` |
 
 A passage: `{citation, reference, title, document, url, section, page_start, page_end, anchor, text, score}`.
 `score` only orders results within one knowledge base and one search. Repeat `--in` to search several.
@@ -73,15 +127,13 @@ A passage: `{citation, reference, title, document, url, section, page_start, pag
 | Exit code | Meaning |
 |---|---|
 | 0 | Success |
-| 1 | It did not work, or something needs attention. For `search`: at least one knowledge base could not be searched |
+| 1 | It did not work, or something needs attention. The reason is on standard error, also with `--json` |
 | 2 | Wrong usage |
 | 130 | Stopped by the user |
 
 New fields may be added. Ignore those you do not know.
 
-### Settings
-
-| Variable | Meaning |
+| Setting | Meaning |
 |---|---|
 | `KB_HOME` | Folder that holds the knowledge bases |
 | `KB_MODEL` | Folder of the embedding model |
@@ -91,9 +143,12 @@ New fields may be added. Ignore those you do not know.
 
 `informatica:1ee6eb9fbf-4d1d60583615`: knowledge base, document, passage.
 
-- **Safe to store.** It stays the same for the same text in the same document, on every computer.
-- **Never wrong.** If the text was edited, reading it fails with a clear message. It never gives other text.
-- Treat it as opaque, and as at most 100 characters.
+- **Safe to store.** The same on every computer and in every package.
+- **They survive a new edition of a guide**, such as `…_October2026_…` becoming `…_January2027_…`, wherever the passage's
+  text is the same.
+- **Never wrong.** If the text was edited, reading it fails with a clear message. It never gives other text. So
+  **re-check stored references after each update**: `kb read <reference>` exits with 1 if one is lost.
+- Treat them as opaque, and as at most 100 characters.
 
 ### Converting the Builder's passage numbers
 
@@ -103,7 +158,9 @@ The first engine used numbers, such as `1926`. Both ways work now:
 - **Converted**, with `knowledge-bases/informatica/passage-id-map.json`: `{"1926": "informatica:1ee6eb9fbf-…"}`. It covers
   all 9,474, including the 206 the Builder has stored.
 
-## Moving from the first engine
+## Moving the Builder from the first engine
+
+For the Builder phase. Nothing is to be changed before.
 
 | First engine | Now |
 |---|---|
@@ -111,19 +168,13 @@ The first engine used numbers, such as `1926`. Both ways work now:
 | `search_docs(query)` | `search_knowledge(query, knowledge_bases=["informatica"])` |
 | `read_chunk(chunk_id=1926)` | `read_passage(reference="informatica:1926")` |
 | `list_documents()` | `list_knowledge_bases(knowledge_base="informatica")` |
-| `rag search`, `rag verify` | `kb search`, `kb doctor` |
-| `rag apply-update`, `rag export` | `kb install`, `kb export`: planned, Phase 4 |
+| `rag search` | `kb search` |
+| `rag verify` | `kb doctor` for what is installed, `kb verify` for a package |
+| `rag export`, `rag apply-update`, `rag rollback` | `kb export`, `kb install`, `kb rollback` |
+| A bundle with engine, model and index | The engine, once; then packages with only the index |
 
 In the Builder this concerns `.mcp.json`, `.claude/settings.json`, `knowledge/ecosystems.json`,
-`factory/standards/shared/PRODUCT-DOCS.md` and the knowledge installer. They are left for the Builder phase.
+`factory/standards/shared/PRODUCT-DOCS.md` and the knowledge installer. Its installer should call `kb install`, check the
+exit code, and **show the message `kb` gives**, rather than assume the outcome ([KI-1](KNOWN-ISSUES.md)).
 
-Until Phase 4, a new package in the **old** format can only be made from the Git tag `legacy-docrag-0.2.1`.
-
-## Planned: packages (Phase 4)
-
-A direction, not yet a contract:
-
-- A package holds one knowledge base version and no program code. Its manifest, `knowledge-package/1`, names the
-  knowledge base and the engine and model it needs.
-- `kb install` will install it beside the live version and switch last, so a failed or blocked install changes nothing.
-- Package requirements PKG-1 to PKG-5 are in [known issues](KNOWN-ISSUES.md).
+Packages in the **old** format can be made only from the Git tag `legacy-docrag-0.2.1`.

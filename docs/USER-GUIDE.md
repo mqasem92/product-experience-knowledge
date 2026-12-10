@@ -51,6 +51,18 @@ It reads **PDF** and **Markdown** files, and zips of them. It lists other files 
 
 You can search during a sync.
 
+### A new quarterly release
+
+Replace the old guides with the new ones, then sync as usual. A new edition is recognized by its name: the same but for
+the date, such as `CDI_October2026_Tasks_en.pdf` and `CDI_January2027_Tasks_en.pdf`. Saved references go on working
+wherever the text is the same; the others say that it has changed.
+
+- **Remove the old editions.** Otherwise searches find both. Also check inside zips.
+- `--preview` lists what would be **replaced**. A guide listed as *removed* and *added* instead was not recognized, because
+  its name changed in other ways too. Its old references will be lost.
+- If the sync stops because search quality would drop, that may only mean that pages moved: the test questions name
+  pages. Check the list of changes before you accept.
+
 ## Create a knowledge base
 
 ```
@@ -77,6 +89,28 @@ uv run kb rollback informatica
 
 This returns to the previous version. The live version and the two before it are kept. Your documents do not change, so
 **the next sync brings the newer content back**. If a document is the problem, remove it first.
+
+## Share a knowledge base
+
+To use a knowledge base on another computer or in another project, make a **package** of it:
+
+```
+uv run kb export informatica
+```
+
+This writes `dist/informatica-v3.kb.zip` (13 MB). On the other computer, where the engine is installed:
+
+```
+uv run kb install informatica-v3.kb.zip
+```
+
+Install a newer package the same way to update, also while Claude Code is open. `kb rollback` goes back.
+
+- It holds the full text of the documents. Pass it on only to people who may have them.
+- An installed knowledge base is for searching. Only the original can be synced.
+- It is not a backup: the original documents are not in it.
+
+Setting up another project: [integration guide](INTEGRATION-GUIDE.md).
 
 ## Check
 

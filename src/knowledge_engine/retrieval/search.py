@@ -195,11 +195,13 @@ class Searcher:
             return self._fetch([(r[0], 0.0) for r in ids])
 
     def _not_found(self, local: str, key: str) -> KnowledgeError:
-        row = self._index.con.execute("SELECT name, title FROM documents WHERE key = ?",
-                                      (references.document_of(key),)).fetchone()
+        document = references.document_of(key)
+        row = self._index.con.execute(
+            "SELECT name, title FROM documents WHERE key IN (?, (SELECT key FROM reference_aliases WHERE alias = ?))",
+            (document, document)).fetchone()  # the document, or its next edition
         if row:
             return KnowledgeError(f"the passage {self.kb.id}:{local} has changed since it was referenced",
-                                  f"it came from: {row['name']} ({row['title']})")
+                                  f"its document is now: {row['name']} ({row['title']})")
         return KnowledgeError(f"there is no passage {self.kb.id}:{local}")
 
     # ------------------------------------------------------------ methods: [(passage id, score)], best first

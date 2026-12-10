@@ -15,6 +15,13 @@ Start with `uv run kb doctor`.
 | `search quality would drop` | Expected if you removed documents that test questions ask about: add `--accept-lower-quality`. Otherwise check what changed with `--preview` |
 | `is being changed by another command` | Another sync is running. Wait for it |
 | `has changed since it was referenced` | That text was edited. Search again |
+| `is kept, because its next edition could not be read` | The new guide is damaged. Copy it again and sync |
+| `the package is damaged` | Copy or download it again |
+| `the package uses index format …` or `another embedding model` | The two sides have different engine versions. Update the older one |
+| `the package is for another knowledge base that is also called …` | Two products have the same name. Ask whoever made the package |
+| `is maintained on this computer` | You sync this one yourself, so packages cannot overwrite it |
+| `came in a package` | It cannot be synced. Install a newer package |
+| `could not be installed completely` | The message says which version is live now. Close Claude Code and install again |
 | `current.json is damaged` | Run the `kb rollback` command in the message |
 | `version … cannot be used` | Run `kb rollback`, or `kb sync <name> --rebuild` (Informatica: about 6 minutes) |
 | `which knowledge base?` | Name the product: in Claude Code in your question, on the command line with `--in <name>` |

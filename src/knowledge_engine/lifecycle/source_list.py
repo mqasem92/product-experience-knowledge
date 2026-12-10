@@ -12,6 +12,9 @@ from .knowledge_base import KnowledgeBase
 
 def add_folder(kb: KnowledgeBase, folder: Path, label: str | None = None) -> dict:
     """The new entry. Refuses a folder that is, or is part of, another knowledge base's: products stay separate."""
+    if kb.installed:
+        raise KnowledgeError(f"{kb.id!r} came in a package and is updated with: kb install <package>",
+                             "for your own documents, create another knowledge base: kb create <name>")
     folder = folder.resolve()
     if not folder.is_dir():
         hint = "give the folder that contains it" if folder.exists() else ""

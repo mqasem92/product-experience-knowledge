@@ -40,6 +40,7 @@ Work is not done until all of these are true:
    | Anything a user sees or does | `docs/USER-GUIDE.md`, `README.md`, `docs/TROUBLESHOOTING.md` |
    | How it works, or why | `docs/ARCHITECTURE.md` |
    | Code layout, rules, tests | `docs/DEVELOPMENT.md` |
+   | What is in a package, or how it is checked | `docs/PACKAGE-FORMAT.md` |
    | An MCP tool, argument or message | `docs/MCP-REFERENCE.md` |
    | A file or folder added, moved or removed | `docs/PROJECT-STRUCTURE.md` |
    | Anything other projects rely on | `docs/INTEGRATION-GUIDE.md`, marked *available* or *planned* |

@@ -58,6 +58,18 @@ def move(con: sqlite3.Connection, document_id: int, old_key: str, place: Place, 
     con.execute("DROP TABLE renamed")
 
 
+def succeed(con: sqlite3.Connection, old_key: str, old_passages: list[str], new_key: str) -> int:
+    """Document `new_key` is the next edition of the removed `old_key`. References to passages whose text is exactly the
+    same now lead to the new edition; the others say that the text has changed. Returns how many are the same."""
+    there = {r[0] for r in con.execute("SELECT p.key FROM passages p JOIN documents d ON d.id = p.document_id WHERE d.key = ?",
+                                       (new_key,))}
+    pairs = [(old, new) for old in old_passages if (new := f"{new_key}-{old.partition('-')[2]}") in there]
+    for old, new in [*pairs, (old_key, new_key)]:  # the last one lets a lost reference name the document
+        con.execute("UPDATE reference_aliases SET key = ? WHERE key = ?", (new, old))
+        con.execute("INSERT OR REPLACE INTO reference_aliases(alias, key) VALUES (?, ?)", (old, new))
+    return len(pairs)
+
+
 def set_locations(con: sqlite3.Connection, contents: dict[Place, str], collections: dict[Place, str | None]) -> None:
     """`contents`: place -> content sha256. `collections`: for the places that were listed in this sync."""
     ids = {r["content_sha256"]: r["id"] for r in con.execute("SELECT id, content_sha256 FROM documents")}

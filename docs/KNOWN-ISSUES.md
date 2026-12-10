@@ -4,8 +4,10 @@ What does not work well today. What is to be done about it, and other future wor
 
 | # | Issue | Fixed in |
 |---|---|---|
-| [KI-1](#ki-1-misleading-message-when-an-install-is-blocked-on-windows) | Product Experience Builder shows a misleading message when an install is blocked on Windows | Phase 4 here; Builder phase there |
-| KI-6 | A file that is renamed **and** edited loses its references. New quarterly guides usually are both | [B-1](BACKLOG.md) |
+| [KI-1](#ki-1-misleading-message-when-an-install-is-blocked-on-windows) | Product Experience Builder shows a misleading message when an install is blocked on Windows | Not a problem of this engine. Builder phase |
+| KI-6 | A new edition of a guide loses references to passages whose text changed, and all of them if its name changed in more than the date | By design |
+| KI-12 | Test questions name pages. If a new edition moves pages, search quality seems to drop although it has not | [B-14](BACKLOG.md) |
+| KI-13 | Packages are not signed: a checksum detects damage, not forgery | [B-15](BACKLOG.md) |
 | KI-7 | Not tested on macOS | Phase 6 |
 | KI-8 | A PDF damaged in the middle, but with its end in place, may be indexed with text missing | [B-3](BACKLOG.md) |
 | KI-9 | While a zip or subfolder cannot be opened, nothing is removed from that source | By design; [B-4](BACKLOG.md) |
@@ -25,12 +27,12 @@ part of the old package's Python environment has already been deleted, so its se
 **Cause.** The installer deletes the old folder before the new one is in place, and reports failure without checking
 what it has already changed.
 
-**Required of our package manager (Phase 4):**
+**Required of our package manager. All met in Phase 4:**
 
 | # | Requirement |
 |---|---|
 | PKG-1 | Install beside the old version and switch last, so a blocked install leaves the old one working |
-| PKG-2 | Check for files in use **before** changing anything |
+| PKG-2 | Check for files in use **before** changing anything. Met by never replacing a file that may be in use |
 | PKG-3 | After a failure, report the state actually found on disk, never an assumed one |
 | PKG-4 | The message names the cause and the next step ("close Claude Code and run … again") |
 | PKG-5 | A Windows test installs while a session is open and checks both the result and the message |

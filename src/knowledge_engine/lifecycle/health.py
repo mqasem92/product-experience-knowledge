@@ -18,6 +18,7 @@ class Status:
     id: str
     title: str = ""
     version: int | None = None
+    installed: bool = False        # came in a package
     documents: int = 0
     passages: int = 0
     synced_at: str | None = None   # when the live content was made
@@ -36,7 +37,7 @@ def check(folder: Path, embedder: Embedder, thorough: bool = False) -> Status:
     status = Status(folder.name)
     try:
         kb = KnowledgeBase.load(folder)
-        status.title = kb.title
+        status.title, status.installed = kb.title, kb.installed
         state = SyncState.load(folder)
         status.checked_at, status.attention = state.checked_at, state.problems
         status.bytes = kb.versions.size()

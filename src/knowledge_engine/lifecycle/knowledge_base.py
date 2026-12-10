@@ -37,6 +37,7 @@ class KnowledgeBase:
     parsing: dict = field(default_factory=dict)  # settings for a file format, for example {"pdf": {...}}
     keep_versions: int = DEFAULT_KEPT_VERSIONS   # the live one and those before it; at least 2
     relevance_cutoff: float = DEFAULT_RELEVANCE_CUTOFF  # results less similar to the question carry a warning
+    installed: bool = False     # it came in a package: updated by installing the next one, not by syncing
 
     @property
     def id(self) -> str:
@@ -89,10 +90,11 @@ class KnowledgeBase:
         cutoff = data.get("relevance_cutoff", DEFAULT_RELEVANCE_CUTOFF)
         require(isinstance(cutoff, (int, float)) and 0 <= cutoff <= 1, "relevance_cutoff must be between 0 and 1")
         return cls(folder, data["uid"], data["title"], data.get("description", ""), list(data.get("aliases", [])), sources,
-                   parsing, keep, cutoff)
+                   parsing, keep, cutoff, data.get("installed") is True)
 
     def save(self) -> None:
-        optional = {**({"parsing": self.parsing} if self.parsing else {}),
+        optional = {**({"installed": True} if self.installed else {}),
+                    **({"parsing": self.parsing} if self.parsing else {}),
                     **({"keep_versions": self.keep_versions} if self.keep_versions != DEFAULT_KEPT_VERSIONS else {}),
                     **({"relevance_cutoff": self.relevance_cutoff}
                        if self.relevance_cutoff != DEFAULT_RELEVANCE_CUTOFF else {})}

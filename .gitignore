@@ -14,6 +14,7 @@
 
 # --- knowledge bases: only identity, test questions and the reference map are versioned
 /knowledge-bases/*/*
+/knowledge-bases/.*
 !/knowledge-bases/*/kb.json
 !/knowledge-bases/*/evaluation.jsonl
 !/knowledge-bases/*/passage-id-map.json

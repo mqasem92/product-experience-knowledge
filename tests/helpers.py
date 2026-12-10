@@ -57,7 +57,7 @@ def build_index(path, kb, documents: dict[str, list[str]], number=1):
 
 def publish(kb: KnowledgeBase, documents=GARDEN):
     with kb.versions.candidate() as folder:
-        build_index(folder / "index.sqlite", kb, documents)
+        build_index(folder / "index.sqlite", kb, documents, kb.versions.next_number())
         return kb.versions.publish(folder, {"reason": "test"})
 
 

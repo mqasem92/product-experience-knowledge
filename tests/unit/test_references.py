@@ -1,6 +1,8 @@
 import unicodedata
 
-from knowledge_engine.indexing.references import document_key, document_of, passage_keys, split
+import pytest
+
+from knowledge_engine.indexing.references import document_key, document_of, passage_keys, split, without_release
 
 
 def test_same_text_same_reference_wherever_it_moves():
@@ -42,3 +44,13 @@ def test_parts():
     assert split(f"kb:{key}") == ("kb", key)
     assert document_of(key) == "0123456789"
     assert document_of("1926") is None
+
+
+@pytest.mark.parametrize("name, expected", [
+    ("CDI_October2026_Mappings_en.pdf", "cdi_mappings_en.pdf"), ("DGC_2026July_Intro_en.pdf", "dgc_intro_en.pdf"),
+    ("Guide 2026-10.md", "guide.md"), ("guide-Q4-2026.md", "guide.md"), ("guide_v2.1.pdf", "guide.pdf"),
+    ("guide_10.5.1.pdf", "guide.pdf"), ("guide.pdf", "guide.pdf"), ("C360_May2026_x.pdf", "c360_x.pdf"),
+    ("Mayflower_march.pdf", "mayflower_march.pdf"), ("2026.pdf", None), ("README", "readme"),
+    ("Part2_Section30.pdf", "part2_section30.pdf"), ("IDMC_October2026_(IDMC)Glossary_en.pdf", "idmc_(idmc)glossary_en.pdf")])
+def test_name_without_release(name, expected):
+    assert without_release(name) == expected

@@ -6,7 +6,7 @@ page. Searching sends nothing to the internet.
 One engine serves any number of **knowledge bases**. Each is a folder for one product, with its own documents and
 index. The engine itself contains nothing about any product.
 
-**Status: Phase 3 of 6.** Today there is one knowledge base, Informatica.
+**Status: Phase 4 of 6.** Today there is one knowledge base, Informatica.
 
 ## Install
 
@@ -33,6 +33,7 @@ Approve the `product-knowledge` server the first time.
 uv run kb search "configure proxy for the secure agent"
 uv run kb status                                         knowledge bases and their health
 uv run kb sync informatica                               after adding or changing documents
+uv run kb export informatica                             to use it elsewhere
 ```
 
 The [user guide](docs/USER-GUIDE.md) covers the rest. `uv run kb <command> --help` lists all options.
@@ -44,6 +45,7 @@ The [user guide](docs/USER-GUIDE.md) covers the rest. `uv run kb <command> --hel
 | [User guide](docs/USER-GUIDE.md) | Everyday tasks |
 | [Troubleshooting](docs/TROUBLESHOOTING.md) | What messages mean and what to do |
 | [Integration guide](docs/INTEGRATION-GUIDE.md) | Using the engine from other projects |
+| [Package format](docs/PACKAGE-FORMAT.md) | What is in a knowledge package |
 | [MCP reference](docs/MCP-REFERENCE.md) | The tools an assistant uses |
 | [Architecture](docs/ARCHITECTURE.md) | How it works and why |
 | [Project structure](docs/PROJECT-STRUCTURE.md) | What is where |

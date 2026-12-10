@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.0a4 (2026-12-10): Phase 4, packages
+
+- `kb export`, `kb install` and `kb verify`: use a knowledge base on another computer or in another project. Packages hold
+  data only, are checked before anything changes, and can be installed while Claude Code is open.
+- A new edition of a guide keeps the references of the old one, wherever the text is the same.
+- Replacing guides with their new editions no longer counts as removing them.
+- Test questions stay valid when a guide is replaced by its next edition.
+- `kb status --json` tells whether a knowledge base was `installed`.
+- New document: package format. The integration guide now covers a separate installation.
+
 ## 1.0.0a3 (2026-12-10): Phase 3, one search server for all products
 
 - New MCP server, `product-knowledge`, with `search_knowledge`, `read_passage` and `list_knowledge_bases`. It replaces

@@ -41,6 +41,24 @@ def passage_keys(key: str, texts: Iterable[str]) -> list[str]:
     return keys
 
 
+_MONTH = "(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
+_RELEASE = re.compile(  # 2026, October2026, 2026_October, 2026-10, Q4 2026, 2026_Q4, v2, 10.5.1; as a whole part of a name
+    rf"(?<![^_])(?:{_MONTH}_?20\d\d|20\d\d_?{_MONTH}|20\d\d(?:_\d\d){{1,2}}|20\d\d_?q[1-4]|q[1-4]_?20\d\d|20\d\d"
+    r"|v\d+(?:\.\d+)*|\d+(?:\.\d+)+)(?![^_])")
+
+
+def without_release(name: str) -> str | None:
+    """A file name without its release: the same for every edition of a guide. None if nothing is left.
+
+    Guide_October2026_en.pdf, Guide_2027January_en.pdf  ->  guide_en.pdf
+    """
+    stem, dot, ending = unicodedata.normalize("NFC", name).lower().rpartition(".")
+    if not dot:
+        stem, ending = ending, ""
+    rest = [part for part in _RELEASE.sub("", re.sub(r"[\s_-]+", "_", stem)).split("_") if part]
+    return "_".join(rest) + dot + ending if rest else None
+
+
 def split(reference: str) -> tuple[str, str]:
     """'my-product:abc' -> ('my-product', 'abc')"""
     kb_id, _, local = reference.strip().partition(":")

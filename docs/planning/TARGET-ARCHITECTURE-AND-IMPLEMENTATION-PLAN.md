@@ -1,6 +1,6 @@
 # Target Architecture and Implementation Plan
 
-Date: 2026-12-10. Status: **approved 2026-12-10; Phases 0 to 2 approved; Phase 3 done, awaiting review**. Each later phase needs its own approval. D-1 was approved as a separate package; installing it is left to you (`patches/builder-0.2.1/`). This is a record of decisions; how things work now is in the other documents.
+Date: 2026-12-10. Status: **approved 2026-12-10; Phases 0 to 3 approved; Phase 4 done, awaiting review**. Each later phase needs its own approval. D-1 was approved as a separate package; installing it is left to you (`patches/builder-0.2.1/`). This is a record of decisions; how things work now is in the other documents.
 Evidence base: `CURRENT-STATE-ASSESSMENT.md` (finding numbers such as P-1 refer to it) and the checks in [Appendix A](#appendix-a-checks-run-for-this-plan).
 
 ---
@@ -523,6 +523,13 @@ Order: 0 → 1 → 2 → 3 → 4 → 5 → 6. Each phase ends with a tested Git 
 - Safe, honest installation on Windows when files are in use (PKG-1 to PKG-5, from known issue KI-1 in `docs/KNOWN-ISSUES.md`).
 
 **Accept when:** every row in section 7's table passes; a package installs in a clean folder with the network disconnected (engine already set up); updating works with a session open; a blocked install leaves the old version working and says what really happened.
+
+**Built differently from this plan:**
+- Kept simple, as requested. No package of the engine itself: it is installed from Git or GitHub's ZIP, once.
+- A package has two files, not three: `NOTICE.md` would have repeated the manifest. Some informational fields are left out.
+- A refused package cannot be forced. `kb rollback` covers going back.
+- RET-8: old packages are listed by `kb export`, not `kb doctor`.
+- Added: references survive new editions of guides.
 
 ### Phase 5: Online sources
 - Download cache cleanup (RET-7).

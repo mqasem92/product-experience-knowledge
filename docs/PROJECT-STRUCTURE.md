@@ -15,7 +15,7 @@ Every file has one place. If you add, move or remove something, update this page
 | `.mcp.json`, `.claude/` | How Claude Code starts the search server | yes |
 | `pyproject.toml`, `uv.lock`, `.python-version` | Python setup | yes |
 | `.venv/` | Installed Python packages; recreated with `uv sync` | no |
-| `dist/` | Packages for other projects | no |
+| `dist/` | Packages made with `kb export`; may be deleted | no |
 
 ## Every knowledge base looks the same
 
@@ -29,14 +29,15 @@ knowledge-bases/<name>/
   sync-state.json       what the last sync learned; may be deleted
 ```
 
-`kb create` makes this layout. A source may also be a folder elsewhere on the computer. Informatica additionally has
+`kb create` makes this layout. One installed from a package has the same, without `documents/` and
+`evaluation.jsonl`. A source may also be a folder elsewhere on the computer. Informatica additionally has
 `passage-id-map.json` [Git]: the passage numbers of the first engine and what they are now.
 
 ## Transitional
 
 | Path | Why it is still here | Remove when |
 |---|---|---|
-| `dist/informatica-kb*.tar.gz` | Product Experience Builder's current package and its fix | The Builder has moved to this engine |
+| `dist/informatica-kb*.tar.gz` | Product Experience Builder's current package and its fix. **Keep**: they cannot be made again here | The Builder has moved to this engine |
 | `patches/builder-0.2.1/` | Instructions for that fix | The same |
 | `index/` (not in Git) | The first engine's index. Windows keeps it locked while a Claude Code session from before Phase 3 is open | Any time after closing that session. It is backed up |
 | `tests/acceptance/informatica-baseline.json`, `passage-id-map.json` | Prove that the conversion changed nothing; the Builder's references need the map | The Builder has converted its references |

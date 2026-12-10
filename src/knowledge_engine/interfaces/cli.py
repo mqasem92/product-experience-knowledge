@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import tempfile
 import time
 from dataclasses import asdict
 from datetime import date
@@ -11,11 +12,11 @@ from pathlib import Path
 
 from .. import __version__, settings
 from ..errors import KnowledgeError
-from ..files import read_json
+from ..files import read_json, sha256_file
 from ..evaluation import benchmark
 from ..indexing import model_download, store
 from ..indexing.embedder import Embedder
-from ..lifecycle import health, knowledge_base, source_list
+from ..lifecycle import health, knowledge_base, packages, source_list
 from ..retrieval.formatting import format_passages, format_results
 from ..retrieval.library import Library
 from ..retrieval.search import MODES, Searcher
@@ -60,10 +61,10 @@ def _mb(size: int) -> str:
 
 
 def _details(kb: knowledge_base.KnowledgeBase, s: health.Status) -> None:
-    print("\nSources")
+    print("\nInstalled from a package" if kb.installed else "\nSources")
     for source in kb.sources:
         print(f"  {source['id']:<16} {kb.source_path(source) if source['type'] == 'folder' else source.get('url', '')}")
-    if not kb.sources:
+    if not kb.sources and not kb.installed:
         print(f"  none; add one: kb add {kb.id} <folder>")
     numbers = kb.versions.numbers()
     if numbers:
@@ -201,7 +202,8 @@ _SHOWN = 15
 
 
 def _print_report(r: Report) -> None:
-    for title, names in (("Added", r.added), ("Changed", r.changed), ("Moved", r.moved), ("Removed", r.removed),
+    for title, names in (("Added", r.added), ("Changed", r.changed), ("Moved", r.moved),
+                         ("Replaced by a newer edition", r.replaced), ("Removed", r.removed),
                          ("Copies of documents already there", r.duplicates), ("Could not be read", r.failed),
                          ("Skipped: not PDF or Markdown", r.unsupported), ("Note", r.warnings)):
         if names:
@@ -209,13 +211,16 @@ def _print_report(r: Report) -> None:
             print("\n".join(f"  {n}" for n in names[:_SHOWN]))
             if len(names) > _SHOWN:
                 print(f"  ... and {len(names) - _SHOWN} more")
-    changed = any((r.added, r.changed, r.moved, r.removed, r.duplicates))
+    changed = any((r.added, r.changed, r.moved, r.replaced, r.removed, r.duplicates))
     if r.preview:
         print("This is what a sync would do. Nothing was changed." if changed else "A sync would change nothing.")
     elif r.published:
         cost = f"{r.embedded} passages indexed, {r.reused} reused, " if r.embedded or r.reused else ""
         print(f"{r.knowledge_base} is now at version {r.version}: {r.documents} documents, {r.passages} passages "
               f"({cost}{r.seconds:.1f} s)")
+        if total := r.references_kept + r.references_lost:
+            print(f"References to replaced guides: {r.references_kept} of {total} still work"
+                  + ("; the text of the others has changed" if r.references_lost else ""))
         if r.quality is not None:
             was = f" (was {r.quality_before:.0%})" if r.quality_before is not None else ""
             print(f"Search quality: {r.quality:.0%} of test questions answered in the top 5{was}")
@@ -260,8 +265,9 @@ def rollback(a) -> int:
         finally:
             con.close()
         kb.versions.switch_to(target)
-    print(f"{kb.id} is now at version {target}.\n"
-          "Your documents have not changed, so the next sync brings their current content back.")
+    print(f"{kb.id} is now at version {target}.\n" + (
+          "Installing a newer package brings you forward again." if kb.installed else
+          "Your documents have not changed, so the next sync brings their current content back."))
     return 0
 
 
@@ -277,6 +283,47 @@ def cleanup(a) -> int:
     print(f"Removed versions: {', '.join(map(str, removed))}" if removed else "Nothing was removed.")
     if in_use:
         print(f"Still in use, removed next time: {', '.join(map(str, in_use))}")
+    return 0
+
+
+# ------------------------------------------------------------------ packages
+def export(a) -> int:
+    kb = _choose(a.knowledge_base)
+    package = packages.export(kb, Path(a.to) if a.to else settings.PROJECT / "dist", Embedder())
+    size, checksum = package.stat().st_size, sha256_file(package)
+    older = sorted(p.name for p in package.parent.glob(f"{kb.id}-v*{packages.ENDING}") if p != package)
+    if a.json:
+        _json({"package": str(package), "knowledge_base": kb.id, "version": kb.versions.current().number, "bytes": size,
+               "sha256": checksum})
+        return 0
+    print(f"{package}  ({_mb(size)})\nSHA-256  {checksum}\n"
+          "It holds the full text of the documents: pass it on only to people who may have them.")
+    if older:
+        print(f"Other packages there, which you may delete: {', '.join(older)}")
+    return 0
+
+
+def verify(a) -> int:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+        m = packages.verify(Path(a.package), Embedder(), Path(folder))
+    if a.json:
+        _json({"valid": True, "manifest": m})
+    else:
+        content = m.get("content", {})
+        print(f"The package is valid: {m['knowledge_base']['id']}, version {m['version']['number']}, "
+              f"{content.get('documents', '?')} documents, {content.get('passages', '?')} passages.")
+    return 0
+
+
+def install(a) -> int:
+    r = packages.install(Path(a.package), settings.home(), Embedder())
+    if a.json:
+        _json(asdict(r))
+    elif not r.changed:
+        print(f"{r.id} is already at version {r.version}.")
+    else:
+        print(f"{r.id} is now at version {r.version}" + (
+            f" (was {r.previous}). To go back: kb rollback {r.id} --to {r.previous}" if r.previous else "."))
     return 0
 
 
@@ -369,6 +416,19 @@ def _parser() -> argparse.ArgumentParser:
 
     c = command("test", test, "Measure retrieval quality with the knowledge base's own questions.")
     c.add_argument("knowledge_base", nargs="?")
+    c.add_argument("--json", action="store_true", help="machine-readable output")
+
+    c = command("export", export, "Write a knowledge base to a package, for another computer or project.")
+    c.add_argument("knowledge_base", nargs="?")
+    c.add_argument("--to", metavar="FOLDER", help="where to put it (default: dist)")
+    c.add_argument("--json", action="store_true", help="machine-readable output")
+
+    c = command("install", install, "Install a knowledge base from a package, or update it.")
+    c.add_argument("package", help="a .kb.zip file")
+    c.add_argument("--json", action="store_true", help="machine-readable output")
+
+    c = command("verify", verify, "Check a package without installing it.")
+    c.add_argument("package", help="a .kb.zip file")
     c.add_argument("--json", action="store_true", help="machine-readable output")
 
     command("fetch-model", fetch_model, "Install the embedding model (once; needs the internet).")

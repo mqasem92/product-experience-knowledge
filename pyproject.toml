@@ -1,6 +1,6 @@
 [project]
 name = "knowledge-engine"
-version = "1.0.0a3"
+version = "1.0.0a4"
 description = "Local search over independent product knowledge bases"
 requires-python = ">=3.12"
 license = "MIT"

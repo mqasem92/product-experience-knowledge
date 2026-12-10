@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from ..errors import KnowledgeError
+from ..indexing.references import without_release
 from ..retrieval.search import MODES, Passage, Searcher
 
 TOP = 10
@@ -25,9 +26,14 @@ class Question:
     type: str = ""
 
     def matches(self, p: Passage) -> bool:
-        return any(p.document == e["document"] and (
+        return any(_same_guide(p.document, e["document"]) and (
             "pages" not in e or (p.page_start is not None and p.page_start <= e["pages"][1] and p.page_end >= e["pages"][0]))
             for e in self.expect)
+
+
+def _same_guide(name: str, expected: str) -> bool:
+    """Also another release of it, so that the questions stay valid when a guide is replaced by its next edition."""
+    return name == expected or (release_free := without_release(expected)) is not None and without_release(name) == release_free
 
 
 def load_questions(path: Path) -> list[Question]:

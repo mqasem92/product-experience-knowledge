@@ -1,6 +1,6 @@
 # Architecture
 
-Describes what exists now (Phase 3). What comes next is in the [plan](planning/TARGET-ARCHITECTURE-AND-IMPLEMENTATION-PLAN.md).
+Describes what exists now (Phase 4). What comes next is in the [plan](planning/TARGET-ARCHITECTURE-AND-IMPLEMENTATION-PLAN.md).
 
 ## The main idea
 
@@ -42,7 +42,7 @@ A published version is never changed. Going live, or back, only rewrites `curren
 | Step | What happens |
 |---|---|
 | 1. Discover | List every source. Files whose size and date are unchanged are not opened |
-| 2. Guard | Stop if too many documents would be removed |
+| 2. Guard | Recognize new editions of guides. Stop if too many documents would be removed |
 | 3. Parse | Read only new and changed documents |
 | 4. Write | Apply the differences to the copy. A passage whose text existed before reuses its vector |
 | 5. Check | Database integrity, then the knowledge base's test questions |
@@ -72,9 +72,19 @@ A new kind of source is one module in `sources/`; a new file format is one modul
 - The same text in the same document keeps its reference on every computer and after every rebuild.
 - If the text was edited, the old reference says "has changed" and names the document. It never shows other text.
 - Moving or renaming a file gives it new references, because the path is part of them. The old ones keep working.
+- **A new edition of a guide** takes over the references of the old one, for passages with exactly the same text. It is
+  recognized by its file name without the release date, within one source, and only if the pair is unambiguous. Not by
+  its content: some different guides share up to 85% of their passages.
 - A copy of a document is not indexed again, and does not change the original's references.
 - **Old passage numbers still work** after the knowledge base name: `informatica:1926`. The index keeps them in
   `reference_aliases`, and `passage-id-map.json` lists them all.
+
+## Packages
+
+`lifecycle/packages.py`. A package is one index version and a manifest, in a ZIP file
+([specification](PACKAGE-FORMAT.md)). Installing adds a version exactly as a sync does, so everything above about
+versions holds for it too. A knowledge base is either **maintained** here, with sources, or **installed** here, from
+packages, never both: otherwise two computers would each make their own "version 4".
 
 ## The index file (schema 2)
 
@@ -129,4 +139,6 @@ results. The MCP server has no dependencies of its own, reads only, and never us
 | `.mcp.json` uses `--no-sync` | Otherwise opening a second session after an update tries to replace a program in use, and Windows refuses |
 | `.mcp.json` starts Python, not a program of our own | Windows locks a running program, which would block updates |
 | One MCP server, not one per product | One thing to set up; comparing products needs only one search |
+| Packages hold an index, not the engine | Updating knowledge then needs no new software, and a package cannot run anything |
+| No option to force a refused package | Every refusal protects something. `kb rollback` covers going back |
 | Warn about low relevance, never hide results | The warning is not certain enough to decide |

@@ -13,7 +13,7 @@ PRODUCTS = ["informatica", "idmc", "iics", "cdgc", "mulesoft", "anypoint", "data
             "data cloud", "tableau", "customer 360"]
 # package -> packages it may use. Modules at the top level (files, errors, settings) may be used by all.
 MAY_USE = {"indexing": set(), "lifecycle": {"indexing"}, "retrieval": {"indexing", "lifecycle"},
-           "evaluation": {"retrieval"}, "sources": set(), "parsing": set(),
+           "evaluation": {"indexing", "retrieval"}, "sources": set(), "parsing": set(),
            "syncing": {"indexing", "lifecycle", "retrieval", "evaluation", "sources", "parsing"},
            "interfaces": {"indexing", "lifecycle", "retrieval", "evaluation", "syncing"}}
 
