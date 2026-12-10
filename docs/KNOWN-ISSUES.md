@@ -12,7 +12,12 @@ What does not work well today. What is to be done about it, and other future wor
 | KI-8 | A PDF damaged in the middle, but with its end in place, may be indexed with text missing | [B-3](BACKLOG.md) |
 | KI-9 | While a zip or subfolder cannot be opened, nothing is removed from that source | By design; [B-4](BACKLOG.md) |
 | KI-10 | Rebuilding the Informatica index from nothing scores 91% instead of 92%: vectors made now differ slightly. A normal sync keeps the existing ones | [B-2](BACKLOG.md) |
-| KI-11 | The "low relevance" hint misses about 4 in 10 questions about *similar* products, and can wrongly appear for one-word searches | [B-5](BACKLOG.md) |
+| KI-11 | The "low relevance" hint recognizes unrelated subjects, but misses many questions about *similar* products: for MuleSoft, 6 of 7. It can also wrongly appear, above all for one-word searches | [B-5](BACKLOG.md) |
+
+| KI-14 | Citations of web pages open the page, not the heading | [B-7](BACKLOG.md) |
+| KI-15 | Checking a large site for changes takes minutes even if nothing changed (MuleSoft: 5), because every guide is asked about | By design: polite, and seldom needed |
+| KI-16 | Text in pictures and diagrams is not read | Not planned |
+| KI-17 | Connector reference pages repeat the same parameter tables, so some results look alike (15% of MuleSoft's passages) | [B-17](BACKLOG.md) |
 
 Resolved with the first engine in Phase 3: KI-2 to KI-5.
 

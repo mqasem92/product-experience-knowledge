@@ -12,7 +12,7 @@ still happen; it will be listed in the [changelog](../CHANGELOG.md).
 | Packages: export, verify, install, update, roll back | **Available** |
 | Passage references that stay valid, also across packages and quarterly guides | **Available** |
 | Converting the Builder's old passage numbers | **Available** |
-| Online documentation sources | Planned, Phase 5 |
+| Online documentation sources: `llms.txt`, sitemaps, single pages | **Available** |
 | macOS | Planned to be tested, Phase 6 |
 | Changing the Builder itself | Separate phase, not scheduled |
 
@@ -139,6 +139,18 @@ New fields may be added. Ignore those you do not know.
 | `KB_MODEL` | Folder of the embedding model |
 | `KB_THREADS` | Processor threads used for embedding |
 
+## Knowledge from the web
+
+Nothing changes for a project that only searches: the same tools, commands and packages. Know that:
+
+- `citation` and `url` hold the page's address, and `page_start`, `page_end` and `anchor` are `null`.
+- `document` is the address without the site, such as `guide/latest/topic`. `section` tells where on the page.
+- The project needs no internet. Only the computer that syncs does.
+- Pages on the web may change after the last sync. `synced_at` in `kb status --json` tells how old the content is.
+
+To add such a source, see the [user guide](USER-GUIDE.md#documentation-on-the-web). A program may run
+`kb add <name> <url>` to show a person what is there, but **only run it with `--yes` after that person agreed**.
+
 ## Passage references
 
 `informatica:1ee6eb9fbf-4d1d60583615`: knowledge base, document, passage.
@@ -146,6 +158,7 @@ New fields may be added. Ignore those you do not know.
 - **Safe to store.** The same on every computer and in every package.
 - **They survive a new edition of a guide**, such as `…_October2026_…` becoming `…_January2027_…`, wherever the passage's
   text is the same.
+- **A page that moves to another address** gets new references.
 - **Never wrong.** If the text was edited, reading it fails with a clear message. It never gives other text. So
   **re-check stored references after each update**: `kb read <reference>` exits with 1 if one is lost.
 - Treat them as opaque, and as at most 100 characters.

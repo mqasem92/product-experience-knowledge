@@ -1,6 +1,7 @@
 """The MCP server: as an object, and as a real process the way an assistant runs it."""
 import json
 import os
+import sqlite3
 import subprocess
 import sys
 
@@ -64,6 +65,16 @@ def test_read_and_list(server):
     text, _ = call(server, "list_knowledge_bases", knowledge_base="garden")
     assert "2 documents" in text and "roses.pdf" in text and "Shelf" in text
     assert "0 documents" in call(server, "list_knowledge_bases", knowledge_base="garden", collection="attic")[0]
+
+
+def test_many_documents_are_listed_by_collection(server, home, monkeypatch):
+    con = sqlite3.connect(next((home / "garden").rglob("index.sqlite")))
+    con.execute("UPDATE document_locations SET collection = 'Attic' WHERE document_id = (SELECT max(id) FROM documents)")
+    con.commit()
+    con.close()
+    monkeypatch.setattr("knowledge_engine.interfaces.mcp._MAX_LISTED", 1)
+    text, _ = call(server, "list_knowledge_bases", knowledge_base="garden")
+    assert "name a collection" in text and "Shelf (1)" in text and "roses.pdf" not in text
 
 
 @pytest.mark.parametrize("name, arguments, expected", [

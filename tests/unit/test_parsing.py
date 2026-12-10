@@ -111,3 +111,22 @@ def test_signature_follows_only_the_formats_own_settings():
     plain = parser_signature("application/pdf", {})
     assert plain == parser_signature("application/pdf", {"markdown": {"x": 1}})
     assert plain != parser_signature("application/pdf", {"pdf": {"x": 1}})
+
+
+def test_lists_of_links_are_left_out():
+    links = "- [Proxies](proxy.md)\n- [Ports](https://x.example/ports)\n"
+    parsed = markdown(f"# T\n\n{LONG}\n\n## See Also\n\n{links}\n## Steps\n\n{links.replace('Ports', 'Keys')}").passages
+    text = "\n".join(p.text for p in parsed)
+    assert "Ports" not in text and "See Also" not in text and "Keys" in text
+    assert "explained here" in markdown(f"# T\n\n{LONG}\n\n## See Also\n\n- [A](a.md) is explained here\n").passages[-1].text
+
+
+def test_table_cells_with_paragraphs_stay_on_one_line():
+    table = "<table><tr><td><p>Size</p></td><td><p>One</p><p>or two</p></td></tr><tr><td>Age</td><td>3</td></tr></table>"
+    text = markdown(f"# T\n\n{LONG}\n\n{table}\n").passages[-1].text
+    assert "Size | One or two" in text.replace("  ", " ") and "Age | 3" in text
+
+
+def test_a_long_list_of_links_is_read_quickly():
+    links = "- [A](a.md)\n" * 2000
+    assert "the end" in markdown(f"# T\n\n{LONG}\n\n## See Also\n\n{links}- the end\n").passages[-1].text

@@ -16,6 +16,7 @@ Use the `product-knowledge` MCP tools, not memory, and not the PDFs (one guide i
 ## Everyday tasks
 
 - Add or update documents: `uv run --no-sync kb sync <name> --preview`, then without `--preview`. No restart is needed.
+- Documentation on the web: `kb add <name> <url>` shows what is there. **Never add `--yes` without asking the user.**
 - **Never pass `--accept-removals` or `--accept-lower-quality` without asking the user.**
 - On Windows, while Claude Code is open, always use `uv run --no-sync`. Never run `uv sync` or plain `uv run`: they can
   break the running server. If `kb` is not found, use `python -m knowledge_engine.interfaces.cli` in its place.
@@ -25,7 +26,7 @@ Use the `product-knowledge` MCP tools, not memory, and not the PDFs (one guide i
 
 Read `docs/DEVELOPMENT.md` first. Tests: `uv run --no-sync python -m pytest`.
 
-- **Never change Product Experience Builder** (`C:\dev\demo-factory-next`) from here. It is a separate project.
+- **Never change Product Experience Builder** (`C:\dev\product-experience-builder`) from here. It is a separate project.
 - Documents, indexes, models, credentials and temporary files never go into Git.
 
 ### Definition of Done: permanent, for every phase and every change

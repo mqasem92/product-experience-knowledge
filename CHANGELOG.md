@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.0a5 (2026-12-11): Phase 5, documentation on the web
+
+- `kb add <knowledge base> <address>`: an `llms.txt`, a sitemap or a page. It shows what is there; `--yes` approves it and
+  `--exclude` leaves parts out. `kb sync` then downloads it and keeps it up to date, indexing only changed pages.
+- Respects robots.txt, stays within the approved part of the site, and keeps what it downloaded.
+- New knowledge base: MuleSoft, 4,140 documents from its website.
+- `list_knowledge_bases` names the collections of a large knowledge base instead of its first documents.
+- Keyword search is about three times faster, with the same results.
+- Markdown: table cells with several paragraphs stay on one line; link lists under "See also" are left out.
+- Corrected the folder name of Product Experience Builder, which was renamed.
+
 ## 1.0.0a4 (2026-12-10): Phase 4, packages
 
 - `kb export`, `kb install` and `kb verify`: use a knowledge base on another computer or in another project. Packages hold

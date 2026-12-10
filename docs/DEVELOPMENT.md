@@ -5,7 +5,7 @@
 | Path | Holds |
 |---|---|
 | `src/knowledge_engine/indexing/` | Index format, references, embedding model and its download |
-| `src/knowledge_engine/sources/` | Finding documents: one module per kind of source |
+| `src/knowledge_engine/sources/` | Finding documents: `folder.py`; `pages.py` for the web, with `web.py` (all downloading), `llms_txt.py` and `html.py` |
 | `src/knowledge_engine/parsing/` | Reading documents: one module per file format |
 | `src/knowledge_engine/syncing/` | Bringing the index up to date |
 | `src/knowledge_engine/lifecycle/` | Knowledge bases, versions, packages, health checks |
@@ -24,7 +24,7 @@ included: [CLAUDE.md](../CLAUDE.md#definition-of-done-permanent-for-every-phase-
 1. No product names in engine code.
 2. Packages depend in one direction: `interfaces` → `syncing` → `evaluation` → `retrieval` → `lifecycle` → `indexing`.
    `sources` and `parsing` use no other package. A new package must be added to the rule.
-3. No network access, except in `model_download.py`.
+3. No network access, except in `model_download.py` and `sources/web.py`.
 4. Only `settings.py` reads environment variables.
 
 By convention:
@@ -38,11 +38,11 @@ By convention:
 ## Tests
 
 ```
-uv run pytest                    everything; about 80 seconds
+uv run pytest                    everything; about two minutes
 uv run pytest -m "not acceptance"   without the real knowledge base
 ```
 
-Tests use small invented knowledge bases (`tests/helpers.py`). Acceptance tests compare Informatica with the
+Web sources are tested against a small site on this computer; no test needs the internet. Tests use small invented knowledge bases (`tests/helpers.py`). Acceptance tests compare Informatica with the
 results frozen before the conversion, and are skipped where its index is missing. Once a sync publishes a newer version,
 the exact comparison is skipped too, and the quality test remains.
 

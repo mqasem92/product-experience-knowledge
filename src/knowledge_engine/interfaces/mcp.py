@@ -126,6 +126,12 @@ class Server:
                 "GROUP BY d.id ORDER BY collection, d.name", (collection, collection)).fetchall()
         finally:
             con.close()
+        sizes: dict[str, int] = {}
+        for r in rows:
+            sizes[r["collection"] or "No collection"] = sizes.get(r["collection"] or "No collection", 0) + 1
+        if len(rows) > _MAX_LISTED and len(sizes) > 1:
+            names = "; ".join(f"{name} ({n})" for name, n in sizes.items())
+            return f"{kb.id}: {len(rows)} documents. To list them, name a collection. Documents in each:\n{names}"
         lines, current = [f"{kb.id}: {len(rows)} documents"], object()
         for r in rows[:_MAX_LISTED]:
             if r["collection"] != current:

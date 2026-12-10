@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import sqlite3
 import time
+from urllib.parse import urlsplit
 
 from ..indexing import references
 from ..parsing import ParsedDocument
@@ -15,14 +16,21 @@ def key_of(place: Place) -> str:
 
 
 def _name(place: Place) -> str:
+    if url := _url(place):
+        parts = urlsplit(url)
+        return parts.path.strip("/") or parts.netloc
     return place[1].rsplit("/", 1)[-1]
+
+
+def _url(place: Place) -> str | None:
+    return place[1] if "://" in place[1] else None
 
 
 def add(con: sqlite3.Connection, parsed: ParsedDocument, media_type: str, place: Place, key: str, sha256: str) -> None:
     document_id = con.execute(
-        "INSERT INTO documents(key, source_id, title, name, media_type, pages, content_sha256, retrieved_at) "
-        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-        (key, place[0], parsed.title, _name(place), media_type, parsed.pages, sha256,
+        "INSERT INTO documents(key, source_id, title, name, url, media_type, pages, content_sha256, retrieved_at) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (key, place[0], parsed.title, _name(place), _url(place), media_type, parsed.pages, sha256,
          time.strftime("%Y-%m-%dT%H:%M:%S"))).lastrowid
     keys = references.passage_keys(key, (p.text for p in parsed.passages))
     con.executemany(
@@ -44,8 +52,8 @@ def set_aside(con: sqlite3.Connection, document_id: int) -> None:
 
 def move(con: sqlite3.Connection, document_id: int, old_key: str, place: Place, key: str) -> None:
     """The same content in another place: new keys, and the old references keep working."""
-    con.execute("UPDATE documents SET key = ?, source_id = ?, name = ? WHERE id = ?",
-                (key, place[0], _name(place), document_id))
+    con.execute("UPDATE documents SET key = ?, source_id = ?, name = ?, url = ? WHERE id = ?",
+                (key, place[0], _name(place), _url(place), document_id))
     rows = con.execute("SELECT id, text FROM passages WHERE document_id = ? ORDER BY ord", (document_id,)).fetchall()
     texts = [r["text"] for r in rows]
     old, new = references.passage_keys(old_key, texts), references.passage_keys(key, texts)

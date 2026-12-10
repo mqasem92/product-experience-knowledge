@@ -15,7 +15,7 @@ PRODUCTS = ["informatica", "idmc", "iics", "cdgc", "mulesoft", "anypoint", "data
 MAY_USE = {"indexing": set(), "lifecycle": {"indexing"}, "retrieval": {"indexing", "lifecycle"},
            "evaluation": {"indexing", "retrieval"}, "sources": set(), "parsing": set(),
            "syncing": {"indexing", "lifecycle", "retrieval", "evaluation", "sources", "parsing"},
-           "interfaces": {"indexing", "lifecycle", "retrieval", "evaluation", "syncing"}}
+           "interfaces": {"indexing", "lifecycle", "retrieval", "evaluation", "sources", "syncing"}}
 
 
 @pytest.mark.parametrize("path", FILES, ids=lambda p: p.relative_to(ENGINE).as_posix())
@@ -49,7 +49,7 @@ def test_every_package_has_a_rule():
     assert {p.parent.name for p in ENGINE.glob("*/__init__.py")} == set(MAY_USE)
 
 
-USES_THE_NETWORK = {"model_download.py"}
+USES_THE_NETWORK = {"model_download.py", "web.py"}
 
 
 def test_nothing_else_uses_the_network():
@@ -57,7 +57,7 @@ def test_nothing_else_uses_the_network():
         if path.name in USES_THE_NETWORK:
             continue
         for name in _imports(path):
-            assert name.split(".")[0] not in {"socket", "urllib", "http", "requests"}, path
+            assert name.split(".")[0] not in {"socket", "http", "requests"} and not name.startswith("urllib.request"), path
 
 
 def test_only_settings_reads_environment_variables():

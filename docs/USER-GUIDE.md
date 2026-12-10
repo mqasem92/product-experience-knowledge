@@ -36,7 +36,8 @@ documentation may not cover your question.
 That is all. The sync finds what is new, changed, moved or removed, and works only on that. To look first, without
 changing anything, add `--preview`.
 
-It reads **PDF** and **Markdown** files, and zips of them. It lists other files as skipped.
+From folders it reads **PDF** and **Markdown** files, and zips of them, and lists other files as skipped. From the web it
+also reads ordinary web pages.
 
 | Situation | What the sync does |
 |---|---|
@@ -44,7 +45,7 @@ It reads **PDF** and **Markdown** files, and zips of them. It lists other files 
 | A file was renamed or moved | Updates its name. Saved references keep working |
 | The same file is there twice | Indexes it once |
 | A file is damaged, scanned, or open in another program | Reports it and goes on. Its earlier content stays searchable |
-| A folder is missing (a drive is not connected) | Removes nothing |
+| A folder is missing, or a site cannot be reached | Removes nothing |
 | More than 3 documents **and** more than a quarter of a folder would go, or all of it | Stops and asks. If it is right: `--accept-removals` |
 | Search quality would drop by more than 5 points | Stops and asks. If that is fine: `--accept-lower-quality` |
 | You press Ctrl+C, or the computer stops | Nothing changes. Next time, finished work is reused |
@@ -75,6 +76,34 @@ Put documents in the folder it names, then `uv run kb sync my-product`. To use a
 uv run kb add my-product "D:\My Documents\Product guides"
 uv run kb remove my-product product-guides
 ```
+
+### Documentation on the web
+
+Give `kb add` an address instead of a folder. It shows what is there and adds nothing:
+
+```
+uv run kb add my-product https://docs.example.com/llms.txt
+```
+
+Look at the number of pages, then run the same command with `--yes` to approve it, and `kb sync my-product`.
+
+| Address of | What is read |
+|---|---|
+| an `llms.txt` (best; ask for it at the root of a documentation site) | All pages it lists, also through further `llms.txt` files |
+| a sitemap (`.xml`), or a `.txt` file with one address per line | All pages it lists |
+| a single page | That page (web page, Markdown or PDF) |
+
+- **Only what you approved is read**: pages in the same folder of the same site as the address you gave. Links to
+  elsewhere are never followed.
+- **Leave parts out** with `--exclude release-notes`: every address with that folder or page name. May be repeated.
+- **Updating** is the same `kb sync`. Only changed pages are indexed again. New pages are included, and pages gone
+  from the list are removed, after the same questions as for files.
+- **If the site grows** beyond the approved number plus a quarter, the sync leaves that source as it was and says so. Run
+  `kb add` again, with the same `--exclude`, to approve the new size.
+- To change what is left out, run `kb add` with the same address and the new options. Options not repeated are dropped.
+- Searching never needs the internet. Only `kb add` and `kb sync` do.
+
+### Names and descriptions
 
 Titles, descriptions and other names are in the knowledge base's `kb.json`. Good ones help Claude choose the right
 product.

@@ -17,7 +17,7 @@ Fixes corrupted text and server crashes on Windows. **Not installed yet:** the B
 2. Open PowerShell and run:
 
    ```powershell
-   cd C:\dev\demo-factory-next
+   cd C:\dev\product-experience-builder
    git status --short knowledge
    Copy-Item C:\dev\product-experience-knowledge\dist\informatica-kb-0.2.1.tar.gz workspace\inbox\knowledge\
    node factory/factory.js knowledge
@@ -39,7 +39,7 @@ which is now only in Git:
 ```powershell
 cd C:\dev\product-experience-knowledge
 cmd /c "git show legacy-docrag-0.2.1:scripts/test_encoding.py > %TEMP%\test_encoding.py"
-.venv\Scripts\python $env:TEMP\test_encoding.py C:\dev\demo-factory-next\knowledge\bases\informatica-kb
+.venv\Scripts\python $env:TEMP\test_encoding.py C:\dev\product-experience-builder\knowledge\bases\informatica-kb
 ```
 
 ## Roll back
@@ -47,7 +47,7 @@ cmd /c "git show legacy-docrag-0.2.1:scripts/test_encoding.py > %TEMP%\test_enco
 The same steps, with the original package. Close every Claude Code session, then:
 
 ```powershell
-cd C:\dev\demo-factory-next
+cd C:\dev\product-experience-builder
 Copy-Item C:\dev\product-experience-knowledge\dist\informatica-kb.tar.gz workspace\inbox\knowledge\
 node factory/factory.js knowledge
 ```

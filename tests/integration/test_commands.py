@@ -59,7 +59,7 @@ def test_sources(kb, home, tmp_path):
 
 @pytest.mark.parametrize("args, message", [
     (["create", "Bad Name"], "cannot be used"), (["create", "garden"], "already exists"),
-    (["add", "garden", "https://docs.example.com"], "not supported yet"), (["add", "garden", "C:/no/such/folder"], "not a folder"),
+    (["add", "garden", "http://127.0.0.1/llms.txt"], "not a public address"), (["add", "garden", "C:/no/such/folder"], "not a folder"),
     (["remove", "garden", "nope"], "it has: documents"), (["rollback", "garden"], "no earlier version"),
     (["rollback", "garden", "--to", "9"], "not found"), (["sync", "nope"], "available: garden")])
 def test_mistakes_are_explained(kb, args, message):

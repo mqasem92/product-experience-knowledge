@@ -67,6 +67,8 @@ If the text has changed since, the answer says so and names the document. It nev
 | `knowledge_base` | List the documents of this one. Without it: all knowledge bases |
 | `collection` | Only collections whose name contains this |
 
+A knowledge base with very many documents lists its collections instead. Name one to see its documents.
+
 ## Errors
 
 A problem the assistant can correct, such as an unknown name, comes back as a normal answer marked `isError`, saying

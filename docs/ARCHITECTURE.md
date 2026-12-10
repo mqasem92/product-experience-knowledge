@@ -1,6 +1,6 @@
 # Architecture
 
-Describes what exists now (Phase 4). What comes next is in the [plan](planning/TARGET-ARCHITECTURE-AND-IMPLEMENTATION-PLAN.md).
+Describes what exists now (Phase 5). What comes next is in the [plan](planning/TARGET-ARCHITECTURE-AND-IMPLEMENTATION-PLAN.md).
 
 ## The main idea
 
@@ -16,6 +16,7 @@ knowledge-bases/informatica/
   documents/            the documents
   current.json          which version is live
   versions/3/           index.sqlite and info.json
+  downloads/            kept web pages (only with web sources)
   sync-state.json       what the last sync learned; may be deleted
 ```
 
@@ -61,6 +62,42 @@ rollback cannot make it wrong, and losing it only costs reading the files again.
 
 **One change at a time.** Sync, rollback and the like take a lock per knowledge base. The system releases it if the
 process dies. Searching needs no lock.
+
+### Documentation on the web
+
+```
+kb add <url>      survey: read only the lists of pages, show them, wait for approval   -> kb.json
+kb sync           survey again -> download -> one Markdown text per page -> the six steps above, as for files
+```
+
+| Part | Module | Does |
+|---|---|---|
+| Downloader | `sources/web.py` | Every request. Boundary, robots.txt, pauses, retries, and the kept downloads |
+| Page lists | `sources/pages.py` | Types `llms-txt`, `sitemap` and `web-page`. Turns a list into pages with contents |
+| `llms.txt` | `sources/llms_txt.py` | Reads the format, and splits `llms-full.txt` |
+| HTML | `sources/html.py` | Web page to Markdown: the main content only |
+
+**One file instead of hundreds.** Many sites offer a guide's pages together as `llms-full.txt`. It is used if each page
+in it can be matched **with certainty** to one in the guide's `llms.txt`: the same number, the same titles, the same
+order. Otherwise the pages are downloaded one by one, if robots.txt allows. A wrong citation is worse than a missing page.
+
+**What changed** is decided twice. The site is asked (ETag, Last-Modified), so unchanged files are not sent again. Then
+the content of *each page* is compared, because sites often rebuild everything at once. Only pages whose text differs
+are indexed, and within them only passages that differ get a new vector.
+
+**Duplicates.** A page has one address, however often it is listed. Pages with identical text are one document with
+several locations. Passages repeated in different pages stay in each.
+Lists of links under "See also" are left out: they answer nothing, but would be found.
+
+**Provenance.** Each document has the page's public address, its collection (the guide), a content checksum and when it
+was read. Passages cite the address.
+
+**Downloads** are kept in `downloads/<source>/`, so a changed parser needs no network. Those no longer listed are deleted
+after a complete sync.
+
+**Safety.** A web page is data: nothing on it is run or obeyed. Only public http(s) addresses in the approved folder are
+read, redirects included; not addresses on the local network. robots.txt is always obeyed. Requests identify
+themselves as `knowledge-engine/1.0` and carry nothing about the user. A file may be at most 30 MB.
 
 A new kind of source is one module in `sources/`; a new file format is one module in `parsing/`.
 
@@ -123,7 +160,7 @@ It looks at the disk on every call, so a sync, a rollback or a new knowledge bas
 index is opened on first use. If one knowledge base is damaged, the others keep working.
 
 **Low relevance.** If the best passage is less similar to the question than `relevance_cutoff` (default 0.65; set in
-`kb.json`), the results carry a warning. Informatica uses 0.7. To calibrate: add questions the documentation cannot
+`kb.json`), the results carry a warning. Informatica and MuleSoft use 0.7. To calibrate: add questions the documentation cannot
 answer to `evaluation.jsonl`, with an empty `expect`, and compare with `kb test`. A question whose exact name, such as
 `MY_SETTING`, is in the results is never warned about.
 
@@ -141,4 +178,7 @@ results. The MCP server has no dependencies of its own, reads only, and never us
 | One MCP server, not one per product | One thing to set up; comparing products needs only one search |
 | Packages hold an index, not the engine | Updating knowledge then needs no new software, and a package cannot run anything |
 | No option to force a refused package | Every refusal protects something. `kb rollback` covers going back |
+| The user approves each web source, after seeing it | A wrong address could bring in thousands of pages |
+| No crawling: only pages that a list names | The number of pages is known before, and removed pages are recognized |
+| Cite the page, not the heading | Sites make heading addresses in different ways; a guessed one may lead nowhere |
 | Warn about low relevance, never hide results | The warning is not certain enough to decide |

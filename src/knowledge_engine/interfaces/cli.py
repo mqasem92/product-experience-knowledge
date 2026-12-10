@@ -20,6 +20,7 @@ from ..lifecycle import health, knowledge_base, packages, source_list
 from ..retrieval.formatting import format_passages, format_results
 from ..retrieval.library import Library
 from ..retrieval.search import MODES, Searcher
+from ..sources import WebSource, web_type
 from ..syncing.sync import Report, sync as run_sync
 from .streams import use_utf8
 
@@ -156,12 +157,48 @@ def create(a) -> int:
 
 
 def add(a) -> int:
-    if "://" in a.folder:
-        raise KnowledgeError("online sources are not supported yet", "download the documents and add their folder")
     kb = knowledge_base.get(a.knowledge_base)
+    if "://" in a.source:
+        return _add_web(a, kb)
+    if a.exclude or a.yes:
+        raise KnowledgeError("--exclude and --yes are for addresses on the web")
     with kb.lock():
-        source = source_list.add_folder(kb, Path(a.folder), a.label)
+        source = source_list.add_folder(kb, Path(a.source), a.label)
     print(f"Added source {source['id']!r} to {kb.id!r}. Now run: kb sync {kb.id}")
+    return 0
+
+
+def _add_web(a, kb) -> int:
+    """Shows what is there. Only with --yes is it added: it is the user who approves a source."""
+    kind, progress = web_type(a.source), _Progress()
+    source = WebSource({"id": "preview", "type": kind, "url": a.source, "exclude": a.exclude}, kb.folder, progress)
+    try:
+        found = source.survey()
+        signals = source.web.robots(a.source).signals
+    finally:
+        progress.finish()
+        source.web.discard()
+    pages = found.pages
+    if not pages:
+        raise KnowledgeError(f"{a.source} lists no pages that can be used")
+    sizes: dict[str, int] = {}
+    for p in pages:
+        sizes[p.collection or "(no collection)"] = sizes.get(p.collection or "(no collection)", 0) + 1
+    print(f"{a.source}\n  {len(pages)} pages in {len(sizes)} collections")
+    print("\n".join(f"    {n:>5}  {name}" for name, n in sorted(sizes.items(), key=lambda x: (-x[1], x[0]))[:_SHOWN]))
+    if len(sizes) > _SHOWN:
+        print(f"           ... and {len(sizes) - _SHOWN} more")
+    print(f"  Left out: {found.excluded} links by --exclude, {found.outside} links outside {source.web.boundary}")
+    print("  About use by AI, the site says: " + (", ".join(f"{k}={v}" for k, v in signals.items()) or "nothing"))
+    for w in found.warnings[:5]:
+        print(f"  Note: {w}")
+    if not a.yes:
+        print("Nothing was added. To approve it, run the same command with --yes")
+        return 0
+    with kb.lock():
+        entry = source_list.add_web(kb, a.source, kind, a.label, a.exclude, len(pages) + max(50, len(pages) // 4))
+    print(f"Added source {entry['id']!r} to {kb.id!r}. New pages will be included, up to {entry['max_pages']} in all.\n"
+          f"Now run: kb sync {kb.id}")
     return 0
 
 
@@ -190,7 +227,8 @@ class _Progress:
         self.shown = now
         left = (now - self.start) / done * (total - done)
         remaining = f", about {left / 60:.0f} min left" if left > 90 else ""
-        unit = {"reading": f"Reading documents {done}/{total}", "embedding": f"Indexing passages {done}/{total}"}
+        unit = {"reading": f"Reading documents {done}/{total}", "embedding": f"Indexing passages {done}/{total}",
+                "listing": f"Reading lists of pages {done}/{total}", "downloading": f"Downloading pages {done}/{total}"}
         print(f"\r{unit.get(what, 'Checking search quality')}{remaining}".ljust(60), end="", file=sys.stderr, flush=True)
 
     def finish(self) -> None:
@@ -369,9 +407,12 @@ def _parser() -> argparse.ArgumentParser:
     c.add_argument("--description", default="", help="what it covers; helps an assistant choose it")
     c.add_argument("--alias", action="append", default=[], help="another name for the product (may be repeated)")
 
-    c = command("add", add, "Add a folder of documents to a knowledge base.")
+    c = command("add", add, "Add documents to a knowledge base: a folder, or an address on the web.")
     c.add_argument("knowledge_base")
-    c.add_argument("folder")
+    c.add_argument("source", help="a folder; or the address of an llms.txt, a sitemap or a page")
+    c.add_argument("--exclude", action="append", default=[], metavar="PART",
+                   help="web: leave out addresses with this part, such as release-notes (may be repeated)")
+    c.add_argument("--yes", action="store_true", help="web: approve what was shown")
     c.add_argument("--label", help="a name for it")
 
     c = command("remove", remove, "Remove a source from a knowledge base. Files are not deleted.")

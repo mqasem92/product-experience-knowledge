@@ -1,0 +1,46 @@
+{"question": "How do I keep client secrets hashed instead of in plain text in gateway memory?", "type": "concept", "expect": [{"document": "api-manager/latest/hash-client-credentials"}, {"document": "mule-gateway/hash-client-credentials"}]}
+{"question": "ANYPOINT_SCANNER_ROLE grant usage on database", "type": "keyword", "expect": [{"document": "exchange/adding-snowflake-cortex-ai-scanner"}]}
+{"question": "What should I consider when moving dedicated load balancer features to CloudHub 2.0 ingress?", "type": "concept", "expect": [{"document": "cloudhub-2/ch2-migration-infrastructure-considerations"}]}
+{"question": "How do I add a certificate with several SANs to a CloudHub dedicated load balancer?", "type": "how-to", "expect": [{"document": "cloudhub/lb-ssl-endpoints"}]}
+{"question": "Set up the Salesforce connector in Anypoint Studio", "type": "how-to", "expect": [{"document": "salesforce-connector/latest/salesforce-connector-studio"}]}
+{"question": "RPA tutorial: create a test plan and run the test in a secure session", "type": "how-to", "expect": [{"document": "rpa-home/automation-tutorial-test"}]}
+{"question": "Maven dependency and XML namespace for the Amazon S3 connector", "type": "keyword", "expect": [{"document": "amazon-s3-connector/latest/amazon-s3-connector-xml-maven"}]}
+{"question": "What can Composer do with Twilio?", "type": "concept", "expect": [{"document": "composer-salesforce/ms_composer_twilio_reference"}, {"document": "composer/ms_composer_twilio_reference"}]}
+{"question": "How can I strip unused parts out of an accelerator template?", "type": "concept", "expect": [{"document": "accelerators-home/simplifying-assets"}]}
+{"question": "A2A:INTERNAL_ERROR task listener output example", "type": "keyword", "expect": [{"document": "a2a-connector/latest/a2a-connector-examples"}, {"document": "a2a-connector/latest/a2a-connector-reference"}]}
+{"question": "How does an RPA bot send a document to IDP for processing?", "type": "how-to", "expect": [{"document": "rpa-builder/latest/toolbox-mulesoft-idp-submit-document-to-mulesoft-idp"}, {"document": "idp/automate-document-processing-with-rpa"}]}
+{"question": "munit-coverage.json report location", "type": "keyword", "expect": [{"document": "munit/latest/coverage-maven-concept"}]}
+{"question": "DataWeave function that selects an object field with a namespace for update or mask", "type": "keyword", "expect": [{"document": "dataweave/latest/dw-values-functions-field"}]}
+{"question": "Where do I see logs in Integration Intelligence?", "type": "how-to", "expect": [{"document": "monitoring/integration-intelligence-logs"}]}
+{"question": "Run several replicas of Omni Gateway in local mode", "type": "how-to", "expect": [{"document": "gateway/latest/local-rep-run"}]}
+{"question": "Send only some messages of an exchange to a particular queue", "type": "how-to", "expect": [{"document": "mq/mq-routing-rules"}, {"document": "mq/mq-exchanges"}]}
+{"question": "Configure the HTTP connector in Anypoint Code Builder", "type": "how-to", "expect": [{"document": "http-connector/latest/http-connector-config-acb"}]}
+{"question": "How does a Mule app keep state between messages, and what storage does it get by default?", "type": "concept", "expect": [{"document": "mule-runtime/latest/mule-object-stores"}]}
+{"question": "Asana triggers available in Composer", "type": "keyword", "expect": [{"document": "composer/ms_composer_asana_reference"}, {"document": "composer-salesforce/ms_composer_asana_reference"}]}
+{"question": "Import the Private Cloud Edition certificate into the JDK Studio uses on Windows", "type": "how-to", "expect": [{"document": "studio/pce-configuration-windows"}]}
+{"question": "How do I stop an application and switch to another environment in Runtime Manager?", "type": "how-to", "expect": [{"document": "runtime-manager/managing-deployed-applications"}]}
+{"question": "Detokenization policy fail on unmatched expressions", "type": "keyword", "expect": [{"document": "mule-gateway/policies-included-detokenization"}]}
+{"question": "Roll back a bank transfer if one of two database updates fails", "type": "concept", "expect": [{"document": "db-connector/latest/database-connector-transactions"}]}
+{"question": "set-variable component mimeType attribute", "type": "keyword", "expect": [{"document": "anypoint-code-builder/acb-component-set-variable"}, {"document": "mule-runtime/latest/variable-transformer-reference"}]}
+{"question": "Are message changes made by a policy kept if they happen before execute-next?", "type": "concept", "expect": [{"document": "api-manager/latest/policy-scope-size-concept"}, {"document": "mule-gateway/policies-custom-overview"}]}
+{"question": "How do I publish an asset to Exchange with Maven?", "type": "how-to", "expect": [{"document": "exchange/to-publish-assets-maven"}]}
+{"question": "When does CloudHub 2.0 apply operating system patches to production apps?", "type": "concept", "expect": [{"document": "cloudhub-2/ch2-patch-updates"}]}
+{"question": "Which status codes get X-XSS-Protection headers from the dedicated load balancer?", "type": "keyword", "expect": [{"document": "cloudhub/lb-reserved-headers"}]}
+{"question": "Pass URL parameters to an Apex REST method with the Salesforce connector", "type": "how-to", "expect": [{"document": "salesforce-connector/latest/salesforce-connector-config-topics"}]}
+{"question": "Use RPA to read orders from an old green-screen terminal system", "type": "concept", "expect": [{"document": "rpa-home/automation-usecase-legacysystemdataextraction"}]}
+{"question": "mule.verbose.exceptions S3 troubleshooting", "type": "keyword", "expect": [{"document": "amazon-s3-connector/latest/amazon-s3-connector-troubleshooting"}]}
+{"question": "Which Zendesk events can start a Composer flow?", "type": "concept", "expect": [{"document": "composer-salesforce/ms_composer_zendesk_reference"}, {"document": "composer/ms_composer_zendesk_reference"}]}
+{"question": "List of shared accelerator assets and system API templates", "type": "concept", "expect": [{"document": "accelerators-home/shared-assets"}]}
+{"question": "Failed to establish SSE connection to an A2A server", "type": "keyword", "expect": [{"document": "a2a-connector/latest/a2a-connector-troubleshooting"}]}
+{"question": "How do I descale a coffee machine?", "type": "unrelated", "expect": []}
+{"question": "What is the boiling point of nitrogen?", "type": "unrelated", "expect": []}
+{"question": "Which vaccinations do I need for Kenya?", "type": "unrelated", "expect": []}
+{"question": "how to tune a guitar", "type": "unrelated", "expect": []}
+{"question": "recipe for sourdough bread", "type": "unrelated", "expect": []}
+{"question": "Informatica mapping lookup transformation cache size", "type": "unrelated", "expect": []}
+{"question": "How do I create a Tableau calculated field?", "type": "unrelated", "expect": []}
+{"question": "AWS Glue crawler schedule", "type": "unrelated", "expect": []}
+{"question": "Snowflake warehouse auto-suspend setting", "type": "unrelated", "expect": []}
+{"question": "Configure a Power BI dataset refresh", "type": "unrelated", "expect": []}
+{"question": "Informatica Secure Agent proxy configuration", "type": "unrelated", "expect": []}
+{"question": "Kubernetes pod disruption budget for Jenkins", "type": "unrelated", "expect": []}

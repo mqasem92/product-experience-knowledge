@@ -1,0 +1,26 @@
+{
+  "format": "knowledge-base/1",
+  "id": "mulesoft",
+  "uid": "fc2ce4f4-dee8-43c9-9516-ba2aa7f0cece",
+  "title": "MuleSoft",
+  "description": "Official MuleSoft documentation, latest versions: Anypoint Platform, Mule runtime, DataWeave, API management and gateways, CloudHub and Runtime Fabric, Anypoint Studio and Code Builder, connectors, MQ, MUnit, RPA, Composer, Agent Fabric. The separate release notes guides are not included.",
+  "relevance_cutoff": 0.7,
+  "aliases": [
+    "Anypoint",
+    "Anypoint Platform",
+    "Mule",
+    "DataWeave"
+  ],
+  "sources": [
+    {
+      "id": "docs-mulesoft-com",
+      "type": "llms-txt",
+      "label": "MuleSoft documentation",
+      "url": "https://docs.mulesoft.com/llms.txt",
+      "exclude": [
+        "release-notes"
+      ],
+      "max_pages": 5177
+    }
+  ]
+}

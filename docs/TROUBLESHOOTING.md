@@ -11,6 +11,13 @@ Start with `uv run kb doctor`.
 | `cannot be opened` | Close the program that uses the file, and sync again |
 | `folder not found` | Reconnect the drive or restore the folder. Nothing was removed |
 | `could not be listed completely` | A zip or subfolder is damaged. Until you fix or remove it, documents you delete from that source stay searchable |
+| `could not be downloaded` | The site or the connection had a problem. Earlier content stays searchable. Sync again later |
+| `robots.txt does not allow` | The site does not want programs to read that address. There is no way around it: look for another address, such as an `llms.txt` |
+| `is not to be used by AI assistants` | The site says so. Ask its owner, or use files you may use |
+| `you approved up to` | The site now lists many more pages. Run `kb add` again to look and approve |
+| `lists no pages` | The address is wrong, or the site changed. Nothing was removed |
+| `outside the approved` | The site sends visitors elsewhere. Add that address instead, if you trust it |
+| `is not a public address` | Only sites on the public internet can be added. For others, download the files and add their folder |
 | `this would remove … documents` | Usually a missing folder. If it is right, add `--accept-removals` |
 | `search quality would drop` | Expected if you removed documents that test questions ask about: add `--accept-lower-quality`. Otherwise check what changed with `--preview` |
 | `is being changed by another command` | Another sync is running. Wait for it |

@@ -1,12 +1,12 @@
 # Knowledge Engine
 
 Search product documentation on your own computer, from Claude Code or the command line. Answers cite the document and
-page. Searching sends nothing to the internet.
+page, or the web page. Searching sends nothing to the internet.
 
 One engine serves any number of **knowledge bases**. Each is a folder for one product, with its own documents and
 index. The engine itself contains nothing about any product.
 
-**Status: Phase 4 of 6.** Today there is one knowledge base, Informatica.
+**Status: Phase 5 of 6.** There are two knowledge bases: Informatica, from PDF guides, and MuleSoft, from its website.
 
 ## Install
 

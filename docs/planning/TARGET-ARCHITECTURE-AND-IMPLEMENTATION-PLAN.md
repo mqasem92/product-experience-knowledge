@@ -1,6 +1,6 @@
 # Target Architecture and Implementation Plan
 
-Date: 2026-12-10. Status: **approved 2026-12-10; Phases 0 to 3 approved; Phase 4 done, awaiting review**. Each later phase needs its own approval. D-1 was approved as a separate package; installing it is left to you (`patches/builder-0.2.1/`). This is a record of decisions; how things work now is in the other documents.
+Date: 2026-12-10. Status: **approved 2026-12-10; Phases 0 to 4 approved; Phase 5 done, awaiting review**. Each later phase needs its own approval. D-1 was approved as a separate package; installing it is left to you (`patches/builder-0.2.1/`). This is a record of decisions; how things work now is in the other documents.
 Evidence base: `CURRENT-STATE-ASSESSMENT.md` (finding numbers such as P-1 refer to it) and the checks in [Appendix A](#appendix-a-checks-run-for-this-plan).
 
 ---
@@ -537,6 +537,12 @@ Order: 0 → 1 → 2 → 3 → 4 → 5 → 6. Each phase ends with a tested Git 
 - Pilot with your approved source, and 25 to 40 test questions for it.
 
 **Accept when:** all connectors pass against a local test site; a second sync with no changes downloads no unchanged content where the site supports it; 100% of sampled citations open the right page; **the pilot needs no code specific to that product**.
+
+**Built differently from this plan:**
+- The source types are `llms-txt`, `sitemap` and `web-page`. A list of pages is a `.txt` file of addresses; JSONL manifests were not needed.
+- The preview shows pages, boundary and what the site says about AI use. It gives no estimated time.
+- Citations lead to the page, not to the heading on it.
+- Where to stop growing is the approved number of pages plus a quarter (at least 50).
 
 ### Phase 6: Release 1.0
 - Documentation set, macOS run, performance report, removal of PoC leftovers.

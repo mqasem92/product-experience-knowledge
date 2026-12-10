@@ -222,11 +222,11 @@ class Searcher:
         query = keyword_query(question)
         if not query:
             return []
-        sql = ("SELECT p.id, bm25(passages_fts, 1.0, 2.0, 1.0) AS s FROM passages_fts "  # section titles count double
-               "JOIN passages p ON p.id = passages_fts.rowid WHERE passages_fts MATCH ?")
+        sql = ("SELECT rowid, bm25(passages_fts, 1.0, 2.0, 1.0) AS s FROM passages_fts "  # section titles count double
+               "WHERE passages_fts MATCH ?")
         args: list = [query]
         if documents is not None:
-            sql += f" AND p.document_id IN ({','.join('?' * len(documents))})"
+            sql += f" AND rowid IN (SELECT id FROM passages WHERE document_id IN ({','.join('?' * len(documents))}))"
             args += list(documents)
         rows = self._index.con.execute(sql + " ORDER BY s LIMIT ?", [*args, k])
         return [(r[0], -r[1]) for r in rows]

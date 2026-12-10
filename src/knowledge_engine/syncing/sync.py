@@ -32,7 +32,7 @@ from ..lifecycle.state import SyncState
 from ..lifecycle.versions import Version
 from ..parsing import ParsedDocument, ParseError, parse, parser_signature
 from ..retrieval.search import Searcher
-from ..sources import Item, open_source
+from ..sources import Item, open_source, remove_other_downloads
 from . import changes
 from .vectors import VectorCache
 
@@ -153,6 +153,7 @@ class _Sync:
             if self._is_changed():
                 self._publish()
             self._remember()
+            remove_other_downloads(self.kb.folder, [s["id"] for s in self.kb.sources])
         self.report.seconds = time.perf_counter() - start
         return self.report
 
@@ -187,7 +188,7 @@ class _Sync:
     def _discover(self) -> None:
         for source in self.kb.sources:
             try:
-                discovery = open_source(source, self.kb.folder).discover()
+                discovery = open_source(source, self.kb.folder, self.progress).discover()
             except KnowledgeError as e:
                 self.incomplete.add(source["id"])
                 self.report.unreachable.append(source["id"])
@@ -237,7 +238,7 @@ class _Sync:
         def group(places) -> dict[tuple[str, str], set[str]]:
             groups = defaultdict(set)
             for place, content in places:
-                if name := without_release(place[1].rsplit("/", 1)[-1]):
+                if "://" not in place[1] and (name := without_release(place[1].rsplit("/", 1)[-1])):
                     groups[place[0], name].add(content)
             return groups
 
