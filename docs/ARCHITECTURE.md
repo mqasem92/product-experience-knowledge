@@ -1,6 +1,6 @@
 # Architecture
 
-Describes what exists now (Phase 5). What comes next is in the [plan](planning/TARGET-ARCHITECTURE-AND-IMPLEMENTATION-PLAN.md).
+How Release 1.0 works, and why. What may come next is in the [backlog](BACKLOG.md).
 
 ## The main idea
 

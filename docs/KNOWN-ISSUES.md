@@ -8,7 +8,7 @@ What does not work well today. What is to be done about it, and other future wor
 | KI-6 | A new edition of a guide loses references to passages whose text changed, and all of them if its name changed in more than the date | By design |
 | KI-12 | Test questions name pages. If a new edition moves pages, search quality seems to drop although it has not | [B-14](BACKLOG.md) |
 | KI-13 | Packages are not signed: a checksum detects damage, not forgery | [B-15](BACKLOG.md) |
-| KI-7 | Not tested on macOS | Phase 6 |
+| KI-7 | Macs: the automatic tests pass on Apple silicon (macOS 15), but Claude Code and the real knowledge bases were not tried there. Macs with Intel processors do not work, because the embedding runtime is no longer made for them. Linux is not tested | By design |
 | KI-8 | A PDF damaged in the middle, but with its end in place, may be indexed with text missing | [B-3](BACKLOG.md) |
 | KI-9 | While a zip or subfolder cannot be opened, nothing is removed from that source | By design; [B-4](BACKLOG.md) |
 | KI-10 | Rebuilding the Informatica index from nothing scores 91% instead of 92%: vectors made now differ slightly. A normal sync keeps the existing ones | [B-2](BACKLOG.md) |
@@ -32,14 +32,5 @@ part of the old package's Python environment has already been deleted, so its se
 **Cause.** The installer deletes the old folder before the new one is in place, and reports failure without checking
 what it has already changed.
 
-**Required of our package manager. All met in Phase 4:**
-
-| # | Requirement |
-|---|---|
-| PKG-1 | Install beside the old version and switch last, so a blocked install leaves the old one working |
-| PKG-2 | Check for files in use **before** changing anything. Met by never replacing a file that may be in use |
-| PKG-3 | After a failure, report the state actually found on disk, never an assumed one |
-| PKG-4 | The message names the cause and the next step ("close Claude Code and run … again") |
-| PKG-5 | A Windows test installs while a session is open and checks both the result and the message |
-
-The Builder's own installer is outside this project and is to be corrected in the Builder phase.
+This engine installs beside the old version and switches last, so it does not have the problem. The Builder's installer is
+outside this project and is to be corrected in the Builder phase.

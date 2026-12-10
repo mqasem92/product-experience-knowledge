@@ -38,8 +38,8 @@ By convention:
 ## Tests
 
 ```
-uv run pytest                    everything; about two minutes
-uv run pytest -m "not acceptance"   without the real knowledge base
+uv run --no-sync python -m pytest                    everything; about two minutes
+uv run --no-sync python -m pytest -m "not acceptance"   without the real knowledge base
 ```
 
 Web sources are tested against a small site on this computer; no test needs the internet. Tests use small invented knowledge bases (`tests/helpers.py`). Acceptance tests compare Informatica with the
@@ -56,6 +56,19 @@ replace programs in use. Without closing it: `uv run --no-sync python -m pytest`
 | `KB_HOME` | `knowledge-bases/` |
 | `KB_MODEL` | `models/bge-small-en-v1.5/` |
 | `KB_THREADS` | up to 8 |
+
+## Other platforms
+
+The workflow *Platform check* runs the tests on a clean Mac and a clean Windows computer at GitHub. Start it by hand,
+before a release: `gh workflow run platform-check.yml`. It has no knowledge bases, because they are not in Git, so the
+tests of search quality are skipped there.
+
+## Releases
+
+1. Set the version in `pyproject.toml`, `src/knowledge_engine/__init__.py` and `uv.lock`, and complete `CHANGELOG.md`.
+2. Run all tests here, and the platform check.
+3. Commit, push, and tag: `git tag v1.0.0`, `git push --tags`.
+4. Close Claude Code and run `uv sync`.
 
 ## The first engine
 

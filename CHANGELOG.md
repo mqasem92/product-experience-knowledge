@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.0 (2026-12-11): Phase 6, first release
+
+- Runs on Macs with Apple silicon.
+- Fixed: installing an older package could take a knowledge base back to that version. It is now refused, as documented.
+- The integration guide is complete in itself: installation, several products, updates and compatibility.
+- A quick start in the README. Commands in the documentation are the same everywhere and safe while Claude Code is open.
+- Tests of the whole workflow, from documents to another project, and on clean computers at GitHub.
+- From now on, the interfaces listed in the integration guide stay compatible in all 1.x releases.
+
 ## 1.0.0a5 (2026-12-11): Phase 5, documentation on the web
 
 - `kb add <knowledge base> <address>`: an `llms.txt`, a sitemap or a page. It shows what is there; `--yes` approves it and

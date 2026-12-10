@@ -1,6 +1,6 @@
 # Backlog
 
-Work not yet done. The phases themselves are in the [plan](planning/TARGET-ARCHITECTURE-AND-IMPLEMENTATION-PLAN.md).
+Ideas and open work after Release 1.0. None of it is needed to use the engine. The original plan is in the [plan](planning/TARGET-ARCHITECTURE-AND-IMPLEMENTATION-PLAN.md).
 
 ## Improvements
 
@@ -17,18 +17,13 @@ Work not yet done. The phases themselves are in the [plan](planning/TARGET-ARCHI
 | B-17 | Show passages with the same text only once | Repeated reference tables fill up results (KI-17) | When it arises |
 | B-7 | Cite the heading on a web page | Citations open the right page, at its top (KI-14) | When it arises |
 
-## Already in the plan
-
-| # | What | Phase |
-|---|---|---|
-| B-10 | Test on macOS (KI-7) | 6 |
-
 ## For you to do or decide
 
 | # | What |
 |---|---|
+| B-18 | The Builder phase: move Product Experience Builder to this engine ([steps](INTEGRATION-GUIDE.md#moving-the-builder-from-the-first-engine)) |
 | B-11 | Install the Builder fix, [patches/builder-0.2.1](../patches/builder-0.2.1/README.md), when convenient |
 | B-12 | Keep a backup somewhere other than this computer. The documents and index are not in Git |
 | B-13 | Check whether vendor documentation may be passed on, before any package leaves your organization |
 
-Done: B-1 (references across quarterly editions) and B-8 (packages), in Phase 4. B-9 (online sources), in Phase 5.
+Done: B-1 (references across quarterly editions) and B-8 (packages), in Phase 4. B-9 (online sources), in Phase 5. B-10 (macOS), in Phase 6.

@@ -12,10 +12,11 @@ Every file has one place. If you add, move or remove something, update this page
 | `tests/` | `unit`, `integration`, `acceptance` | yes |
 | `models/` | The embedding model; restored with `kb fetch-model` | only its README |
 | `patches/` | Fixes prepared for other projects, waiting to be installed there | yes |
+| `.github/` | The tests on other computers, started by hand | yes |
 | `.mcp.json`, `.claude/` | How Claude Code starts the search server | yes |
 | `pyproject.toml`, `uv.lock`, `.python-version` | Python setup | yes |
 | `.venv/` | Installed Python packages; recreated with `uv sync` | no |
-| `dist/` | Packages made with `kb export`; may be deleted | no |
+| `dist/` | Packages made with `kb export`; those may be deleted and made again | no |
 
 ## Every knowledge base looks the same
 
@@ -40,7 +41,6 @@ knowledge-bases/<name>/
 |---|---|---|
 | `dist/informatica-kb*.tar.gz` | Product Experience Builder's current package and its fix. **Keep**: they cannot be made again here | The Builder has moved to this engine |
 | `patches/builder-0.2.1/` | Instructions for that fix | The same |
-| `index/` (not in Git) | The first engine's index. Windows keeps it locked while a Claude Code session from before Phase 3 is open | Any time after closing that session. It is backed up |
 | `tests/acceptance/informatica-baseline.json`, `passage-id-map.json` | Prove that the conversion changed nothing; the Builder's references need the map | The Builder has converted its references |
 
 The first engine (`docrag`) is in Git under the tag `legacy-docrag-0.2.1`.

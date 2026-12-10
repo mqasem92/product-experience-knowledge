@@ -1,6 +1,6 @@
 # Target Architecture and Implementation Plan
 
-Date: 2026-12-10. Status: **approved 2026-12-10; Phases 0 to 4 approved; Phase 5 done, awaiting review**. Each later phase needs its own approval. D-1 was approved as a separate package; installing it is left to you (`patches/builder-0.2.1/`). This is a record of decisions; how things work now is in the other documents.
+Date: 2026-12-10. Status: **approved 2026-12-10; Phases 0 to 5 approved; Phase 6 done, awaiting review**. Each later phase needs its own approval. D-1 was approved as a separate package; installing it is left to you (`patches/builder-0.2.1/`). This is a record of decisions; how things work now is in the other documents.
 Evidence base: `CURRENT-STATE-ASSESSMENT.md` (finding numbers such as P-1 refer to it) and the checks in [Appendix A](#appendix-a-checks-run-for-this-plan).
 
 ---
@@ -548,6 +548,10 @@ Order: 0 → 1 → 2 → 3 → 4 → 5 → 6. Each phase ends with a tested Git 
 - Documentation set, macOS run, performance report, removal of PoC leftovers.
 
 **Accept when:** section 13 targets are met and you complete the daily tasks using only the quick start.
+
+**Built differently from this plan:**
+- D-5: macOS is tested on GitHub's computers, not by a person. Claude Code on a Mac was not tried.
+- The "low relevance" target (80% of unrelated questions) is met for Informatica but not for MuleSoft, where most test questions were about similar products. Accepted as a known issue (KI-11).
 
 **Later, separately approved:** Builder integration, further products.
 

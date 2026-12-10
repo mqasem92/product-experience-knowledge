@@ -1,7 +1,7 @@
 # User guide
 
-Run commands in the project folder, as `uv run kb …`, or ask Claude Code in plain words. Your documents are only ever
-read, never changed.
+Ask Claude Code in plain words, or run the commands yourself in the project folder. Your documents are only ever read,
+never changed. If a command is not found, run `uv sync` once with Claude Code closed.
 
 ## Ask questions
 
@@ -16,8 +16,8 @@ several and keeps the answers apart. Claude uses new documents as soon as a sync
 On the command line:
 
 ```
-uv run kb search "restart a failed taskflow" --in informatica
-uv run kb read informatica:1ee6eb9fbf-4d1d60583615 --neighbors 1
+uv run --no-sync kb search "restart a failed taskflow" --in informatica
+uv run --no-sync kb read informatica:1ee6eb9fbf-4d1d60583615 --neighbors 1
 ```
 
 `--in` is needed only with several products, and may be repeated. **"Low relevance"** in the results means the
@@ -30,7 +30,7 @@ documentation may not cover your question.
 2. Run:
 
    ```
-   uv run kb sync informatica
+   uv run --no-sync kb sync informatica
    ```
 
 That is all. The sync finds what is new, changed, moved or removed, and works only on that. To look first, without
@@ -67,14 +67,14 @@ wherever the text is the same; the others say that it has changed.
 ## Create a knowledge base
 
 ```
-uv run kb create my-product --title "My Product" --description "What its documents cover"
+uv run --no-sync kb create my-product --title "My Product" --description "What its documents cover"
 ```
 
-Put documents in the folder it names, then `uv run kb sync my-product`. To use a folder elsewhere:
+Put documents in the folder it names, then `uv run --no-sync kb sync my-product`. To use a folder elsewhere:
 
 ```
-uv run kb add my-product "D:\My Documents\Product guides"
-uv run kb remove my-product product-guides
+uv run --no-sync kb add my-product "D:\My Documents\Product guides"
+uv run --no-sync kb remove my-product product-guides
 ```
 
 ### Documentation on the web
@@ -82,7 +82,7 @@ uv run kb remove my-product product-guides
 Give `kb add` an address instead of a folder. It shows what is there and adds nothing:
 
 ```
-uv run kb add my-product https://docs.example.com/llms.txt
+uv run --no-sync kb add my-product https://docs.example.com/llms.txt
 ```
 
 Look at the number of pages, then run the same command with `--yes` to approve it, and `kb sync my-product`.
@@ -113,7 +113,7 @@ A folder can belong to only one knowledge base, so products never mix. Removing 
 ## Go back
 
 ```
-uv run kb rollback informatica
+uv run --no-sync kb rollback informatica
 ```
 
 This returns to the previous version. The live version and the two before it are kept. Your documents do not change, so
@@ -124,13 +124,13 @@ This returns to the previous version. The live version and the two before it are
 To use a knowledge base on another computer or in another project, make a **package** of it:
 
 ```
-uv run kb export informatica
+uv run --no-sync kb export informatica
 ```
 
 This writes `dist/informatica-v3.kb.zip` (13 MB). On the other computer, where the engine is installed:
 
 ```
-uv run kb install informatica-v3.kb.zip
+uv run --no-sync kb install informatica-v3.kb.zip
 ```
 
 Install a newer package the same way to update, also while Claude Code is open. `kb rollback` goes back.
@@ -141,13 +141,18 @@ Install a newer package the same way to update, also while Claude Code is open. 
 
 Setting up another project: [integration guide](INTEGRATION-GUIDE.md).
 
+## Back up
+
+Copy the folder `knowledge-bases/` to another disk or computer, after a sync you want to keep. It holds everything that
+is not in Git; to restore, copy it back. `downloads/` can be left out.
+
 ## Check
 
 | Command | Shows |
 |---|---|
-| `uv run kb status` | All knowledge bases |
-| `uv run kb status informatica` | Its folders, versions, disk space, and documents that need attention |
-| `uv run kb test informatica` | How often search finds the right passage, and whether it warns about questions it cannot answer |
-| `uv run kb doctor` | A thorough check |
+| `uv run --no-sync kb status` | All knowledge bases |
+| `uv run --no-sync kb status informatica` | Its folders, versions, disk space, and documents that need attention |
+| `uv run --no-sync kb test informatica` | How often search finds the right passage, and whether it warns about questions it cannot answer |
+| `uv run --no-sync kb doctor` | A thorough check |
 
 Something wrong? See [TROUBLESHOOTING.md](TROUBLESHOOTING.md).

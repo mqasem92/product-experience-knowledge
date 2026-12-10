@@ -1,7 +1,7 @@
 # Package format
 
 `knowledge-package/1`. How to use packages: [user guide](USER-GUIDE.md#share-a-knowledge-base),
-[integration guide](INTEGRATION-GUIDE.md#packages).
+[integration guide](INTEGRATION-GUIDE.md#update).
 
 A package is **one version of one knowledge base, in one file**: `informatica-v3.kb.zip`. It holds data only, no
 program code. It is an ordinary ZIP file with exactly two entries:
@@ -27,7 +27,7 @@ Exporting a version twice with the same engine and settings gives the same file.
   "content": { "documents": 57, "passages": 9474, "stale_documents": 0, "quality": null,
                "sources": [ { "label": "Product guides", "type": "folder", "url": null } ] },
   "files": { "index.sqlite": { "sha256": "…", "bytes": 33632256 } },
-  "made_with": "knowledge-engine 1.0.0a4"
+  "made_with": "knowledge-engine 1.0.0"
 }
 ```
 
