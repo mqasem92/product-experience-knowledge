@@ -1,0 +1,25 @@
+{
+  "format": "knowledge-base/1",
+  "id": "informatica",
+  "uid": "ae9b53cd-5930-4bc5-aa42-2ef2333676ba",
+  "title": "Informatica",
+  "description": "Official Informatica Intelligent Data Management Cloud (IDMC) guides: data integration, data ingestion and replication, data governance and catalog, data marketplace, master data management (Customer, Product, Supplier and Reference 360), administration and monitoring.",
+  "aliases": [
+    "IDMC",
+    "Intelligent Data Management Cloud",
+    "Informatica Cloud",
+    "CDGC",
+    "Customer 360",
+    "Product 360",
+    "Supplier 360",
+    "Reference 360"
+  ],
+  "sources": [
+    {
+      "id": "guides",
+      "type": "folder",
+      "label": "Product guides",
+      "path": "../../documents"
+    }
+  ]
+}

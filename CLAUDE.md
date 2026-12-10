@@ -11,3 +11,7 @@ reading PDFs in `documents/` (a single guide is ~70k tokens; a search is ~2k).
 
 Dev: `uv run rag index` (incremental sync) · `uv run rag eval` · `uv run python scripts/test_incremental.py`
 Export for consumers: `uv run rag export [--index-only] --archive` · `uv run python scripts/test_bundle.py` (see docs/INTEGRATION.md)
+
+Engineering: the new engine is `src/knowledge_engine` (command `kb`); `src/docrag` is the old one, which still serves the
+MCP tools above. Read docs/DEVELOPMENT.md before changing code. Tests: `uv run --no-sync python -m pytest`.
+Do not run `uv sync` or plain `uv run` while a Claude Code session is open on Windows: it can break the running server.

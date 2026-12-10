@@ -16,10 +16,11 @@
 *.tgz
 /eval/report.json
 
-# --- knowledge bases (Phase 1 onward): only identity and test questions are versioned
+# --- knowledge bases (Phase 1 onward): only identity, test questions and the reference map are versioned
 /knowledge-bases/*/*
 !/knowledge-bases/*/kb.json
 !/knowledge-bases/*/evaluation.jsonl
+!/knowledge-bases/*/passage-id-map.json
 
 # --- embedding model (restored with `rag fetch-model`, checksum-pinned)
 /models/*

@@ -93,8 +93,9 @@ def export(out: Path | None = None, index_only: bool = False, run_eval: bool = T
         if index_only:
             rel = "docrag.sqlite"
         else:
-            for f in RUNTIME_FILES:
-                shutil.copy2(config.ROOT / f, tmp / f)
+            for f in RUNTIME_FILES:  # the bundle has its own project files: this project is no longer only docrag
+                own = config.ROOT / "legacy-bundle" / f
+                shutil.copy2(own if own.exists() else config.ROOT / f, tmp / f)
             (tmp / "src" / "docrag").mkdir(parents=True)
             for f in sorted((config.ROOT / "src" / "docrag").glob("*.py")):
                 shutil.copy2(f, tmp / "src" / "docrag" / f.name)

@@ -1,6 +1,6 @@
 # Target Architecture and Implementation Plan
 
-Date: 2026-12-10. Status: **approved 2026-12-10; Phase 0 done, awaiting review**. Each later phase needs its own approval. D-1 was approved as a separate package; installing it is left to you (`patches/builder-0.2.1/`).
+Date: 2026-12-10. Status: **approved 2026-12-10; Phase 0 approved; Phase 1 done, awaiting review**. Each later phase needs its own approval. D-1 was approved as a separate package; installing it is left to you (`patches/builder-0.2.1/`).
 Evidence base: `CURRENT-STATE-ASSESSMENT.md` (finding numbers such as P-1 refer to it) and the checks in [Appendix A](#appendix-a-checks-run-for-this-plan).
 
 ---
@@ -486,6 +486,12 @@ Order: 0 → 1 → 2 → 3 → 4 → 5 → 6. Each phase ends with a tested Git 
 
 **Accept when:** top-10 results match the old engine for all 237 cases (79 questions × 3 modes); all 9,474 IDs are mapped; no vendor names in engine code.
 
+**Built differently from this plan:**
+- `documents/` stays where it is until Phase 3, because the old engine still reads it (section 10, step 2).
+- The "no changes" sync check (section 10, step 6) moves to Phase 2, where sync is built.
+- The `chunks` tables are named `passages`. References are slightly longer (10 + 12 characters) to make clashes negligible.
+- Old passage numbers also work directly (`informatica:1926`), so the Builder can convert at any time.
+
 ### Phase 2: Reliable sync
 - Connector contract; `folder` connector; PDF and Markdown parsers; sync steps and failure rules.
 - `kb create`, `add`, `remove`, `sync`, `rollback`.
@@ -502,8 +508,9 @@ Order: 0 → 1 → 2 → 3 → 4 → 5 → 6. Each phase ends with a tested Git 
 
 ### Phase 4: Packages
 - Export, install, verify, rollback; engine package; integration contract; retention for installed knowledge bases (RET-6, RET-8).
+- Safe, honest installation on Windows when files are in use (PKG-1 to PKG-5, from known issue KI-1 in `docs/KNOWN-ISSUES.md`).
 
-**Accept when:** every row in section 7's table passes; a package installs in a clean folder with the network disconnected (engine already set up); updating works with a session open.
+**Accept when:** every row in section 7's table passes; a package installs in a clean folder with the network disconnected (engine already set up); updating works with a session open; a blocked install leaves the old version working and says what really happened.
 
 ### Phase 5: Online sources
 - Download cache cleanup (RET-7).

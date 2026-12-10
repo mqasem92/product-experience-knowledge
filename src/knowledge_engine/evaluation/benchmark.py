@@ -1,0 +1,65 @@
+"""How often search finds the right passage, on a knowledge base's own questions (evaluation.jsonl).
+
+One JSON object per line. A result is right if it comes from any expected document and, when pages are given, overlaps
+them:  {"question": "...", "type": "concept", "expect": [{"document": "guide.pdf", "pages": [12, 13]}]}
+"""
+from __future__ import annotations
+
+import json
+import statistics
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+from ..errors import KnowledgeError
+from ..retrieval.search import MODES, Passage, Searcher
+
+TOP = 10
+
+
+@dataclass(frozen=True)
+class Question:
+    text: str
+    expect: list[dict]
+    type: str = ""
+
+    def matches(self, p: Passage) -> bool:
+        return any(p.document == e["document"] and (
+            "pages" not in e or (p.page_start is not None and p.page_start <= e["pages"][1] and p.page_end >= e["pages"][0]))
+            for e in self.expect)
+
+
+def load_questions(path: Path) -> list[Question]:
+    if not path.is_file():
+        raise KnowledgeError(f"there are no test questions ({path})")
+    questions = []
+    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if line.strip():
+            try:
+                d = json.loads(line)
+                questions.append(Question(d["question"], d["expect"], d.get("type", "")))
+            except (json.JSONDecodeError, KeyError, TypeError) as e:
+                raise KnowledgeError(f"{path} line {n} is not a valid question: {e!r}") from e
+    if not questions:
+        raise KnowledgeError(f"there are no test questions ({path})")
+    return questions
+
+
+def run(searcher: Searcher, questions: list[Question]) -> dict:
+    """{mode: {"hit@1", "hit@5", "hit@10", "mrr", "median_ms", "missed": [question, ...]}}"""
+    searcher.search("warm up")
+    results = {}
+    for mode in MODES:
+        ranks, times = [], []
+        for q in questions:
+            start = time.perf_counter()
+            found = searcher.search(q.text, k=TOP, mode=mode)
+            times.append((time.perf_counter() - start) * 1000)
+            ranks.append(next((i for i, p in enumerate(found, 1) if q.matches(p)), None))
+        n = len(questions)
+        results[mode] = {
+            **{f"hit@{k}": sum(1 for r in ranks if r and r <= k) / n for k in (1, 5, 10)},
+            "mrr": sum(1 / r for r in ranks if r) / n,
+            "median_ms": statistics.median(times),
+            "missed": [q.text for q, r in zip(questions, ranks) if r is None or r > 5]}
+    return results

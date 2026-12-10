@@ -1,23 +1,34 @@
 [project]
-name = "docrag"
-version = "0.2.1"
-description = "Lightweight fully-local RAG retrieval engine for Informatica product documentation"
-requires-python = ">=3.10"
+name = "knowledge-engine"
+version = "1.0.0a1"
+description = "Local search over independent product knowledge bases"
+requires-python = ">=3.12"
 license = "MIT"
 dependencies = [
-    "pypdfium2>=4.30",      # PDF text + outline (Apache-2.0 / BSD-3)
-    "onnxruntime>=1.18",    # local embedding inference (MIT)
-    "tokenizers>=0.19",     # HF fast tokenizer (Apache-2.0)
     "numpy>=1.26",          # vector math (BSD-3)
+    "onnxruntime>=1.18",    # local embedding model (MIT)
+    "pypdfium2>=4.30",      # PDF text and outline (Apache-2.0 / BSD-3)
+    "tokenizers>=0.19",     # tokenizer for the model (Apache-2.0)
 ]
 
 [project.scripts]
+kb = "knowledge_engine.interfaces.cli:main"
+# The proof-of-concept engine. Serves Claude Code until the new MCP server is accepted (Phase 3), then removed.
 rag = "docrag.cli:main"
 rag-mcp = "docrag.mcp_server:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/docrag"]
+packages = ["src/knowledge_engine", "src/docrag"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+addopts = "-q"
+markers = ["acceptance: needs the local knowledge bases and embedding model; skipped where they are absent"]
