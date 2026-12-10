@@ -40,6 +40,7 @@ installed from a package has the same, without `documents/` and `evaluation.json
 | Path | Why it is still here | Remove when |
 |---|---|---|
 | `dist/informatica-kb*.tar.gz` | Product Experience Builder's current package and its fix. **Keep**: they cannot be made again here | The Builder has moved to this engine |
+| `dist/peb-integration-kit/` | Everything needed to move the Builder to this engine. Holds packages: never in Git | The same |
 | `patches/builder-0.2.1/` | Instructions for that fix | The same |
 | `tests/acceptance/informatica-baseline.json`, `passage-id-map.json` | Prove that the conversion changed nothing; the Builder's references need the map | The Builder has converted its references |
 

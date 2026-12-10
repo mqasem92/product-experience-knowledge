@@ -36,5 +36,6 @@ Start with `uv run --no-sync kb doctor`.
 | `Access is denied` or `Failed to install` from uv | Claude Code is open. Close every session, run `uv sync`, and try again |
 | `the embedding model is not installed` | `uv run --no-sync kb fetch-model` |
 | Claude Code has no `product-knowledge` tools | Start Claude Code in the project folder and approve the server. On a Mac, start it from Terminal. Check with `claude mcp list`. If it failed: close Claude Code, run `uv sync`, and start again |
+| `product-knowledge` is connected but has no knowledge bases | In another project: `KB_HOME` in its `.mcp.json` must be a full path |
 | Claude Code does not find a document you synced | Check that the sync reported it: `uv run --no-sync kb status <name>`. Then ask again, naming the product |
 | `kb` is not recognized, or `No module named …` | Close every Claude Code session and run `uv sync`. Needed once after installing or updating |

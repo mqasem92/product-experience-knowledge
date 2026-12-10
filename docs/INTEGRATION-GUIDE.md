@@ -83,7 +83,8 @@ On macOS the first line is `export KB_HOME=/Users/me/my-project/knowledge`. `doc
 }
 ```
 
-Keep `--no-sync`: without it, a second session can fail to start on Windows.
+Keep `--no-sync`: without it, a second session can fail to start on Windows. **`KB_HOME` must be a full path here**: a relative
+one would start from the engine's folder, and the server would connect but find no knowledge bases.
 
 **4. Allow the tools**, so that Claude Code does not ask each time, in `.claude/settings.json`:
 
@@ -262,14 +263,15 @@ with its own index. Nothing here affects it, and nothing is to be changed before
 | `rag export`, `rag apply-update`, `rag rollback` | `kb export`, `kb install`, `kb rollback` |
 | One bundle per product, with engine, model and index | The engine, once; then a package per product |
 
-Steps:
+**The complete instructions are in `dist/peb-integration-kit/`** (on this computer, not in Git): every file to change, packages,
+checks. In short:
 
-1. Install the engine and packages as in [A](#a-own-installation).
+1. Add `/knowledge/bases/*` to the Builder's `.gitignore`, then install the engine and packages as in [A](#a-own-installation).
 2. Replace the entry in `.mcp.json` and the tools in `.claude/settings.json`.
 3. In `knowledge/ecosystems.json`, `knowledge_engine` names a folder and a server per product. Replace both with the id of the
    knowledge base. A second product then needs only its package and that id.
 4. Change the tool names in the Builder's instructions and checks (`PRODUCT-DOCS.md` and wherever `informatica-docs`
-   appears).
+   appears). Four more places read the first engine's files: `setup.js`, `workspace.js`, `concepts.js` and `docs.js`.
 5. Let the Builder's knowledge command run `kb install`, check the exit code and **show the message**, rather than
    assume the outcome ([KI-1](KNOWN-ISSUES.md)).
 6. Stored passage numbers work as `informatica:1926`. Or convert them with

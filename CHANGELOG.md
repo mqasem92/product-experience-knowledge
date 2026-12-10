@@ -4,6 +4,7 @@
 
 - Runs on Macs with Apple silicon. New guide: using Windows and a Mac.
 - Fixed: in a copy of the project on a second computer, only the first package of a knowledge base could be installed.
+- Integration guide: what else has to change in Product Experience Builder, and that `KB_HOME` needs a full path.
 - Fixed: installing a package there changed `kb.json`, which could get in the way of `git pull`.
 - Fixed: installing an older package could take a knowledge base back to that version. It is now refused, as documented.
 - The integration guide is complete in itself: installation, several products, updates and compatibility.
