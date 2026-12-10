@@ -1,10 +1,12 @@
 [project]
 name = "knowledge-engine"
-version = "1.0.0a1"
+version = "1.0.0a2"
 description = "Local search over independent product knowledge bases"
 requires-python = ">=3.12"
 license = "MIT"
 dependencies = [
+    "filelock>=3.12",       # one sync at a time (MIT)
+    "markdown-it-py>=3",    # Markdown structure (MIT)
     "numpy>=1.26",          # vector math (BSD-3)
     "onnxruntime>=1.18",    # local embedding model (MIT)
     "pypdfium2>=4.30",      # PDF text and outline (Apache-2.0 / BSD-3)

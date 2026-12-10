@@ -13,7 +13,9 @@ PRODUCTS = ["informatica", "idmc", "iics", "cdgc", "mulesoft", "anypoint", "data
             "data cloud", "tableau", "customer 360"]
 # package -> packages it may use. Modules at the top level (files, errors, settings) may be used by all.
 MAY_USE = {"indexing": set(), "lifecycle": {"indexing"}, "retrieval": {"indexing", "lifecycle"},
-           "evaluation": {"retrieval"}, "interfaces": {"indexing", "lifecycle", "retrieval", "evaluation"}}
+           "evaluation": {"retrieval"}, "sources": set(), "parsing": set(),
+           "syncing": {"indexing", "lifecycle", "retrieval", "evaluation", "sources", "parsing"},
+           "interfaces": {"indexing", "lifecycle", "retrieval", "evaluation", "syncing"}}
 
 
 @pytest.mark.parametrize("path", FILES, ids=lambda p: p.relative_to(ENGINE).as_posix())

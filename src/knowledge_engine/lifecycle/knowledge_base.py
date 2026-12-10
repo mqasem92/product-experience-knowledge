@@ -3,14 +3,19 @@ from __future__ import annotations
 
 import re
 import uuid
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Iterator
+
+from filelock import FileLock, Timeout
 
 from .. import settings
 from ..errors import KnowledgeError
 from ..files import read_json, write_json
 from .versions import VersionStore
 
+DEFAULT_KEPT_VERSIONS = 3
 FORMAT = "knowledge-base/1"
 CONFIG = "kb.json"
 _ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
@@ -28,6 +33,8 @@ class KnowledgeBase:
     description: str = ""       # helps an assistant decide whether to search it
     aliases: list[str] = field(default_factory=list)
     sources: list[dict] = field(default_factory=list)
+    parsing: dict = field(default_factory=dict)  # settings for a file format, for example {"pdf": {...}}
+    keep_versions: int = DEFAULT_KEPT_VERSIONS   # the live one and those before it; at least 2
 
     @property
     def id(self) -> str:
@@ -40,6 +47,15 @@ class KnowledgeBase:
     @property
     def questions(self) -> Path:
         return self.folder / "evaluation.jsonl"
+
+    @contextmanager
+    def lock(self) -> Iterator[None]:
+        """One change at a time. Searching needs no lock. Released by the system if the process dies."""
+        try:
+            with FileLock(self.folder / ".lock", timeout=0):
+                yield
+        except Timeout:
+            raise KnowledgeError(f"{self.id!r} is being changed by another command", "wait for it to finish") from None
 
     def source_path(self, source: dict) -> Path:
         return (self.folder / source["path"]).resolve()
@@ -64,12 +80,19 @@ class KnowledgeBase:
             isinstance(s, dict) and valid_id(s.get("id")) and isinstance(s.get("type"), str) for s in sources),
             "every source needs an id and a type")
         require(len({s["id"] for s in sources}) == len(sources), "two sources have the same id")
-        return cls(folder, data["uid"], data["title"], data.get("description", ""), list(data.get("aliases", [])), sources)
+        parsing = data.get("parsing", {})
+        require(isinstance(parsing, dict) and all(isinstance(s, dict) for s in parsing.values()), "parsing is not valid")
+        keep = data.get("keep_versions", DEFAULT_KEPT_VERSIONS)
+        require(isinstance(keep, int) and keep >= 2, "keep_versions must be 2 or more")
+        return cls(folder, data["uid"], data["title"], data.get("description", ""), list(data.get("aliases", [])), sources,
+                   parsing, keep)
 
     def save(self) -> None:
+        optional = {**({"parsing": self.parsing} if self.parsing else {}),
+                    **({"keep_versions": self.keep_versions} if self.keep_versions != DEFAULT_KEPT_VERSIONS else {})}
         write_json(self.folder / CONFIG, {
             "format": FORMAT, "id": self.id, "uid": self.uid, "title": self.title,
-            "description": self.description, "aliases": self.aliases, "sources": self.sources})
+            "description": self.description, "aliases": self.aliases, "sources": self.sources, **optional})
 
     @classmethod
     def create(cls, home: Path, kb_id: str, title: str, **details) -> KnowledgeBase:

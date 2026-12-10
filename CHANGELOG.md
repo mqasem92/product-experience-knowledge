@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.0a2 (2026-12-10): Phase 2, reliable sync
+
+- `kb sync` brings a knowledge base up to date, working only on what changed. `--preview` shows what it would do.
+- `kb create`, `add` and `remove` manage knowledge bases and their folders. `kb rollback` and `cleanup` manage versions.
+- Reads Markdown as well as PDF.
+- A sync that fails or is interrupted changes nothing, and finished work is reused.
+- Old versions are removed automatically; three are kept.
+- References keep working when a file is renamed or moved.
+- Indexing is about twice as fast.
+
 ## 1.0.0a1 (2026-12-10): Phase 1, foundation
 
 - New product-independent engine, `knowledge_engine`, with the `kb` command: `status`, `search`, `read`, `test`, `doctor`.

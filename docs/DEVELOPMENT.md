@@ -5,6 +5,9 @@
 | Path | Holds |
 |---|---|
 | `src/knowledge_engine/indexing/` | Index format, references, embedding model |
+| `src/knowledge_engine/sources/` | Finding documents: one module per kind of source |
+| `src/knowledge_engine/parsing/` | Reading documents: one module per file format |
+| `src/knowledge_engine/syncing/` | Bringing the index up to date |
 | `src/knowledge_engine/lifecycle/` | Knowledge bases, versions, health checks |
 | `src/knowledge_engine/retrieval/` | Search and result formatting |
 | `src/knowledge_engine/evaluation/` | Search quality measurement |
@@ -18,8 +21,8 @@
 `tests/unit/test_design_rules.py` enforces these:
 
 1. No product names in engine code.
-2. Packages depend in one direction: `interfaces` → `evaluation` → `retrieval` → `lifecycle` → `indexing`. A new
-   package must be added to the rule.
+2. Packages depend in one direction: `interfaces` → `syncing` → `evaluation` → `retrieval` → `lifecycle` → `indexing`.
+   `sources` and `parsing` use no other package. A new package must be added to the rule.
 3. No network access.
 4. Only `settings.py` reads environment variables.
 
@@ -28,11 +31,13 @@ By convention:
 - Raise `KnowledgeError(problem, hint)` for anything a user can act on. The command line shows it without a traceback.
 - Always name the encoding when reading or writing text. Windows does not default to UTF-8.
 - Never change a published version.
+- When a parser would give different passages for the same file, change its `VERSION`. The next sync then reads those
+  documents again, and reuses the vectors of passages that stayed the same.
 
 ## Tests
 
 ```
-uv run pytest                    everything; about 30 seconds
+uv run pytest                    everything; about 80 seconds
 uv run pytest -m "not acceptance"   without the real knowledge base
 ```
 

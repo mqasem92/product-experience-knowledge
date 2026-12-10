@@ -1,0 +1,23 @@
+# Troubleshooting
+
+Start with `uv run kb doctor`.
+
+| Message | Cause and fix |
+|---|---|
+| `is incomplete: its end is missing` | The PDF was only partly copied or downloaded. Copy it again and sync |
+| `has almost no text` | The PDF holds pictures of pages. Get a version with real text |
+| `is password-protected` | Save a copy without the password |
+| `is not UTF-8 text` | Open the Markdown file in an editor and save it as UTF-8 |
+| `cannot be opened` | Close the program that uses the file, and sync again |
+| `folder not found` | Reconnect the drive or restore the folder. Nothing was removed |
+| `could not be listed completely` | A zip or subfolder is damaged. Until you fix or remove it, documents you delete from that source stay searchable |
+| `this would remove … documents` | Usually a missing folder. If it is right, add `--accept-removals` |
+| `search quality would drop` | Expected if you removed documents that test questions ask about: add `--accept-lower-quality`. Otherwise check what changed with `--preview` |
+| `is being changed by another command` | Another sync is running. Wait for it |
+| `has changed since it was referenced` | That text was edited. Search again |
+| `current.json is damaged` | Run the `kb rollback` command in the message |
+| `version … cannot be used` | Run `kb rollback`, or `kb sync <name> --rebuild` (Informatica: about 6 minutes) |
+| `which knowledge base?` | Add `--in <name>` |
+| `Access is denied` or `Failed to install` from uv | Claude Code is open. Close every session, run `uv sync`, and try again |
+| `the embedding model is not installed` | `uv run rag fetch-model` |
+| Claude Code does not find a document you synced | Until Phase 3, Claude Code uses the first engine's index: also run `uv run rag index` |

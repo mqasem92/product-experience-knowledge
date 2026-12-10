@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shutil
 import time
 from pathlib import Path
 
@@ -34,10 +35,23 @@ def write_json(path: Path, data: dict) -> None:
     """Atomic: a reader, or a crash, sees the old file or the new one, never a part."""
     tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
     try:
-        tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+        with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+            f.flush()
+            os.fsync(f.fileno())  # on disk before it replaces the old file, in case the power fails
         replace(tmp, path)
     finally:
         tmp.unlink(missing_ok=True)
+
+
+def remove_folder(path: Path, parking: Path) -> bool:
+    """Remove a folder, all or nothing: False if something in it is in use (Windows)."""
+    try:
+        replace(path, parking, seconds=0)
+    except OSError:
+        return False
+    shutil.rmtree(parking, ignore_errors=True)
+    return True
 
 
 def replace(src: Path, dst: Path, seconds: float = 3.0) -> None:

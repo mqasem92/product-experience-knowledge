@@ -10,6 +10,7 @@ from ..indexing import store
 from ..indexing.embedder import Embedder
 from . import knowledge_base
 from .knowledge_base import KnowledgeBase
+from .state import SyncState
 
 
 @dataclass
@@ -19,7 +20,10 @@ class Status:
     version: int | None = None
     documents: int = 0
     passages: int = 0
-    synced_at: str | None = None
+    synced_at: str | None = None   # when the live content was made
+    checked_at: str | None = None  # when the sources were last looked at
+    bytes: int = 0                 # used by all versions
+    attention: list[str] = field(default_factory=list)  # what the last sync could not do
     problems: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
 
@@ -33,6 +37,9 @@ def check(folder: Path, embedder: Embedder, thorough: bool = False) -> Status:
     try:
         kb = KnowledgeBase.load(folder)
         status.title = kb.title
+        state = SyncState.load(folder)
+        status.checked_at, status.attention = state.checked_at, state.problems
+        status.bytes = kb.versions.size()
         version = kb.versions.current()
         if version is None:
             status.notes.append("no index yet")
@@ -64,7 +71,7 @@ def _thorough(kb: KnowledgeBase, version, status: Status) -> None:
         status.problems.append(f"version {version.number} has been altered since it was published")
     unfinished = len(kb.versions.unfinished())
     if unfinished:
-        status.notes.append(f"{unfinished} unfinished sync folder(s) can be removed")
+        status.notes.append(f"{unfinished} unfinished sync folder(s) will be removed by the next sync")
     for source in kb.sources:
         if source["type"] == "folder" and not kb.source_path(source).is_dir():
             status.notes.append(f"source {source['id']!r}: folder not found ({kb.source_path(source)}); search still works")

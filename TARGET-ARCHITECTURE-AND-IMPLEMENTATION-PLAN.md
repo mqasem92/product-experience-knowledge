@@ -1,6 +1,6 @@
 # Target Architecture and Implementation Plan
 
-Date: 2026-12-10. Status: **approved 2026-12-10; Phase 0 approved; Phase 1 done, awaiting review**. Each later phase needs its own approval. D-1 was approved as a separate package; installing it is left to you (`patches/builder-0.2.1/`).
+Date: 2026-12-10. Status: **approved 2026-12-10; Phases 0 and 1 approved; Phase 2 done, awaiting review**. Each later phase needs its own approval. D-1 was approved as a separate package; installing it is left to you (`patches/builder-0.2.1/`).
 Evidence base: `CURRENT-STATE-ASSESSMENT.md` (finding numbers such as P-1 refer to it) and the checks in [Appendix A](#appendix-a-checks-run-for-this-plan).
 
 ---
@@ -499,6 +499,13 @@ Order: 0 → 1 → 2 → 3 → 4 → 5 → 6. Each phase ends with a tested Git 
 - Indexing speed-up (see 13.3).
 
 **Accept when:** every row in 5.2 has a passing test; an interrupted sync leaves search working; Informatica sync reports no changes; a Markdown knowledge base is created using commands only; after five syncs exactly three versions remain, and cleanup passes with a session open.
+
+**Built differently from this plan:**
+- Sync bookkeeping is `sync-state.json` beside the versions, not a `state.sqlite` inside each. It holds only facts about files, so it cannot disagree with a rolled-back version, and losing it is harmless.
+- A source that becomes completely empty always needs confirmation, however small it is.
+- A copy of a document in two sources is indexed once.
+- A document that only became unreadable does not cause a new version. It is reported by `kb sync` and `kb status`, and marked stale in the next version.
+- Markdown heading anchors and links between pages wait for Phase 5, which needs them. HTML and plain text are not read yet.
 
 ### Phase 3: Unified MCP
 - Three tools, product choice, multi-product results, low-relevance warning.

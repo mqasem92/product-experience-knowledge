@@ -97,15 +97,17 @@ class _Index:
 class Searcher:
     """Searches the live version of a knowledge base, following it when another version goes live."""
 
-    def __init__(self, kb: KnowledgeBase, embedder: Embedder | None = None):
+    def __init__(self, kb: KnowledgeBase, embedder: Embedder | None = None, version: Version | None = None):
+        """`version`: search only this one, live or not."""
         self.kb = kb
+        self._pinned = version
         self._embedder = embedder or Embedder()
         self._lock = threading.Lock()
         self._rejected: int | None = None
         self._index = _Index(kb, self._live())
 
     def _live(self) -> Version:
-        version = self.kb.versions.current()
+        version = self._pinned or self.kb.versions.current()
         if version is None:
             raise KnowledgeError(f"{self.kb.id!r} has no index yet")
         return version
@@ -155,9 +157,11 @@ class Searcher:
         with self._lock:
             self._follow()
             con = self._index.con
-            alias = con.execute("SELECT key FROM reference_aliases WHERE alias = ?", (local,)).fetchone()
-            key = alias[0] if alias else local
-            row = con.execute("SELECT document_id, ord FROM passages WHERE key = ?", (key,)).fetchone()
+            find = "SELECT document_id, ord FROM passages WHERE key = ?"
+            key, row = local, con.execute(find, (local,)).fetchone()
+            if row is None and (alias := con.execute("SELECT key FROM reference_aliases WHERE alias = ?", (local,)).fetchone()):
+                key = alias[0]
+                row = con.execute(find, (key,)).fetchone()
             if row is None:
                 raise self._not_found(local, key)
             ids = con.execute("SELECT id FROM passages WHERE document_id = ? AND ord BETWEEN ? AND ? ORDER BY ord",

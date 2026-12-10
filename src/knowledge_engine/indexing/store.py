@@ -27,9 +27,10 @@ CREATE TABLE documents(
     status TEXT NOT NULL DEFAULT 'current' CHECK (status IN ('current', 'stale')));
 CREATE TABLE document_locations(                     -- every place an identical document is found
     document_id INTEGER NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+    source_id TEXT NOT NULL,
     location TEXT NOT NULL,                          -- path inside the source, or URL; never an absolute local path
     collection TEXT,
-    PRIMARY KEY (document_id, location));
+    PRIMARY KEY (source_id, location));
 CREATE TABLE passages(
     id INTEGER PRIMARY KEY,                          -- internal only; see `key`
     key TEXT NOT NULL UNIQUE,                        -- stable reference (references.py)
@@ -62,6 +63,14 @@ def create(path: Path) -> sqlite3.Connection:
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA foreign_keys = ON")
     con.executescript(_SCHEMA)
+    return con
+
+
+def open_candidate(path: Path) -> sqlite3.Connection:
+    """For changing a copy that is not live yet."""
+    con = sqlite3.connect(path)
+    con.row_factory = sqlite3.Row
+    con.execute("PRAGMA foreign_keys = ON")
     return con
 
 
@@ -137,3 +146,32 @@ def problems(con: sqlite3.Connection, deep: bool = False) -> list[str]:
     except sqlite3.DatabaseError as e:
         found.append(f"database damaged: {e}")
     return found
+
+
+def read_locations(con: sqlite3.Connection) -> dict[tuple[str, str], str]:
+    """{(source id, location): content sha256}"""
+    source = "l.source_id" if _has_location_source(con) else "d.source_id"
+    return {(r[0], r[1]): r[2] for r in con.execute(
+        f"SELECT {source}, l.location, d.content_sha256 FROM document_locations l JOIN documents d ON d.id = l.document_id")}
+
+
+def _has_location_source(con: sqlite3.Connection) -> bool:
+    return any(r["name"] == "source_id" for r in con.execute("PRAGMA table_info(document_locations)"))
+
+
+def upgrade(con: sqlite3.Connection) -> None:
+    """Indexes made before 1.0.0a2 do not say which source a location is in. They had only one. Readers do not mind."""
+    if _has_location_source(con):
+        return
+    definition = _SCHEMA[_SCHEMA.index("CREATE TABLE document_locations("):]
+    con.execute("ALTER TABLE document_locations RENAME TO old_locations")
+    con.execute(definition[:definition.index("));") + 2])
+    con.execute("INSERT INTO document_locations(document_id, source_id, location, collection) SELECT l.document_id, "
+                "d.source_id, l.location, l.collection FROM old_locations l JOIN documents d ON d.id = l.document_id")
+    con.execute("DROP TABLE old_locations")
+
+
+def compact(con: sqlite3.Connection) -> None:
+    con.execute("INSERT INTO passages_fts(passages_fts) VALUES ('optimize')")
+    con.commit()
+    con.execute("VACUUM")

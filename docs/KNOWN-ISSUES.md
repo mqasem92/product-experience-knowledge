@@ -4,10 +4,12 @@
 |---|---|---|---|
 | [KI-1](#ki-1-misleading-message-when-an-install-is-blocked-on-windows) | Misleading message when an install is blocked on Windows | Builder | Phase 4 here; Builder phase there |
 | KI-2 | Updating an index in use fails on Windows ("index file is locked"). Close all Claude Code sessions and retry | First engine | Phase 3, when it is removed. The new version layout does not have this problem |
-| KI-3 | `rag index --full` skips the check that stops a mass deletion. Do not use it if documents are missing | First engine | Phase 2 replaces it |
+| KI-3 | `rag index --full` skips the check that stops a mass deletion. Do not use it if documents are missing | First engine | Phase 3, when it is removed. `kb sync` does not have this problem |
 | KI-4 | `scripts/test_incremental.py` and `scripts/test_bundle.py` stop on Windows because of KI-2 and unclosed files. `test_bundle.py` also tests the old 0.2.0 package unless given another | First engine | Phase 3, removed with it |
-| KI-5 | The `kb` command cannot add or update documents. `rag index` updates only the first engine's index | `kb` | Phase 2 |
-| KI-6 | Moving or renaming a document changes its passage references | `kb` | By design |
+| KI-5 | There are two indexes: `kb sync` updates the `kb` command's, `rag index` updates Claude Code's | Both | Phase 3 |
+| KI-6 | If one file in a source is renamed **and** edited, references to it are lost | `kb` | By design |
+| KI-8 | A PDF damaged in the middle, but with its end in place, may be indexed with text missing | `kb` | Not planned |
+| KI-9 | While a zip or subfolder cannot be opened, nothing is removed from that source | `kb` | By design |
 | KI-7 | Not tested on macOS | `kb` | Phase 6 |
 
 ## KI-1: Misleading message when an install is blocked on Windows

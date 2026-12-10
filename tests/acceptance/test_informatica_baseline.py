@@ -87,3 +87,22 @@ def test_every_old_passage_number_still_works(old, new, mapping):
         p = new.read(number)[0]
         assert p.text == text and p.reference == mapping[number]
         assert new.read(mapping[number].split(":")[1])[0].text == text
+
+
+def test_new_parser_gives_the_same_passages(new):
+    """So that a guide that is read again keeps its references."""
+    import hashlib
+
+    from knowledge_engine.parsing import parse
+    from knowledge_engine.sources import open_source
+    con = new._index.con
+    documents = {r["content_sha256"]: r["id"] for r in con.execute("SELECT id, content_sha256 FROM documents")}
+    for source in new.kb.sources:
+        for item in open_source(source, new.kb.folder).discover().items:
+            data = item.read()
+            document_id = documents.pop(hashlib.sha256(data).hexdigest(), None)
+            if document_id is not None:
+                d = parse(data, item.name, item.media_type, new.kb.parsing)
+                assert [(d.title, p.section, p.text, p.page_start, p.page_end) for p in d.passages] == [tuple(r) for r in con.execute(
+                    "SELECT title, section, text, page_start, page_end FROM passages WHERE document_id = ? ORDER BY ord",
+                    (document_id,))], item.location

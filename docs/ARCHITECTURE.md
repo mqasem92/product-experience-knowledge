@@ -1,6 +1,6 @@
 # Architecture
 
-Describes what exists now (Phase 1). What comes next is in the [plan](../TARGET-ARCHITECTURE-AND-IMPLEMENTATION-PLAN.md).
+Describes what exists now (Phase 2). What comes next is in the [plan](../TARGET-ARCHITECTURE-AND-IMPLEMENTATION-PLAN.md).
 
 ## The main idea
 
@@ -15,6 +15,7 @@ knowledge-bases/informatica/
   passage-id-map.json   old passage numbers and their new references [Git]
   current.json          which version is live
   versions/3/           index.sqlite and info.json
+  sync-state.json       what the last sync learned; may be deleted
 ```
 
 `kb.json` holds an `id` (the readable name) and a `uid` (made once). An index records both, and the engine refuses an
@@ -30,6 +31,37 @@ A published version is never changed. Going live, or back, only rewrites `curren
 - **Version numbers are never reused**, even after going back.
 - **An open search follows along.** It checks `current.json` on each search. If the new version cannot be used, it
   says so once and keeps serving the one it has.
+- **Three versions are kept**: the live one and the two it came from (`keep_versions` in `kb.json`). Others, including
+  versions you rolled back from, are removed after a successful sync. On Windows, a version in use is left for later.
+
+## Sync
+
+`syncing/sync.py` builds the next version from a copy of the live index:
+
+| Step | What happens |
+|---|---|
+| 1. Discover | List every source. Files whose size and date are unchanged are not opened |
+| 2. Guard | Stop if too many documents would be removed |
+| 3. Parse | Read only new and changed documents |
+| 4. Write | Apply the differences to the copy. A passage whose text existed before reuses its vector |
+| 5. Check | Database integrity, then the knowledge base's test questions |
+| 6. Publish | Make it live, then remove old versions |
+
+If nothing changed it stops after step 2 and publishes nothing.
+
+**When in doubt, keep.** A document that cannot be read keeps its last good content. A document is removed only if its
+source was listed completely.
+
+**Interruptions.** Nothing is live before step 6, so stopping at any point is safe. Vectors, the slow part, are saved as
+they are made (`.vectors.sqlite`), and the next sync reuses them.
+
+**`sync-state.json` holds only facts about files** (this size and date means this content), never about versions. So a
+rollback cannot make it wrong, and losing it only costs reading the files again.
+
+**One change at a time.** Sync, rollback and the like take a lock per knowledge base. The system releases it if the
+process dies. Searching needs no lock.
+
+A new kind of source is one module in `sources/`; a new file format is one module in `parsing/`.
 
 ## Passage references
 
@@ -38,7 +70,8 @@ A published version is never changed. Going live, or back, only rewrites `curren
 - The document part comes from its source and its path or URL. The passage part comes from its text.
 - The same text in the same document keeps its reference on every computer and after every rebuild.
 - If the text was edited, the old reference says "has changed" and names the document. It never shows other text.
-- Moving or renaming a file changes its references, because the path is part of them.
+- Moving or renaming a file gives it new references, because the path is part of them. The old ones keep working.
+- A copy of a document is not indexed again, and does not change the original's references.
 - **Old passage numbers still work** after the knowledge base name: `informatica:1926`. The index keeps them in
   `reference_aliases`, and `passage-id-map.json` lists them all.
 
@@ -66,6 +99,9 @@ Any change a reader would notice needs a new `SCHEMA_VERSION` (`indexing/store.p
 
 Questions and passages must use the same embedding model, or semantic results would be silently wrong. The engine
 compares fingerprints and refuses a mismatch. Keyword search still works.
+
+Passages are embedded one at a time. With this model that is about twice as fast as in batches, and a passage's vector
+does not depend on which others were in its batch.
 
 ## Decisions
 

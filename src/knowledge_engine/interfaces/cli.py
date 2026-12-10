@@ -4,16 +4,21 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from dataclasses import asdict
+from datetime import date
+from pathlib import Path
 
 from .. import __version__, settings
 from ..errors import KnowledgeError
+from ..files import read_json
 from ..evaluation import benchmark
-from ..indexing import references
+from ..indexing import references, store
 from ..indexing.embedder import Embedder
-from ..lifecycle import health, knowledge_base
+from ..lifecycle import health, knowledge_base, source_list
 from ..retrieval.formatting import format_passages
 from ..retrieval.search import MODES, Searcher
+from ..syncing.sync import Report, sync as run_sync
 from .streams import use_utf8
 
 
@@ -37,8 +42,38 @@ def _line(s: health.Status) -> str:
     version = f"v{s.version}" if s.version else "-"
     state = "healthy" if not s.problems else "PROBLEM: " + "; ".join(s.problems)
     notes = f"  ({'; '.join(s.notes)})" if s.notes else ""
-    synced = f"synced {s.synced_at[:10]}" if s.synced_at else "never synced"
-    return f"{s.id:<20} {version:<5} {s.documents:>6} documents {s.passages:>8} passages   {synced:<18} {state}{notes}"
+    if s.attention:
+        notes += f"  ({len(s.attention)} to look at: kb status {s.id})"
+    checked = s.checked_at or s.synced_at
+    synced = f"synced {_ago(checked)}" if checked else "never synced"
+    return f"{s.id:<20} {version:<5} {s.documents:>6} documents {s.passages:>8} passages   {synced:<20} {state}{notes}"
+
+
+def _ago(timestamp: str) -> str:
+    days = (date.today() - date.fromisoformat(timestamp[:10])).days
+    return {0: "today", 1: "yesterday"}.get(days, f"{days} days ago" if 0 < days < 60 else timestamp[:10])
+
+
+def _mb(size: int) -> str:
+    return f"{size / 1e6:.1f} MB"
+
+
+def _details(kb: knowledge_base.KnowledgeBase, s: health.Status) -> None:
+    print("\nSources")
+    for source in kb.sources:
+        print(f"  {source['id']:<16} {kb.source_path(source) if source['type'] == 'folder' else source.get('url', '')}")
+    if not kb.sources:
+        print(f"  none; add one: kb add {kb.id} <folder>")
+    numbers = kb.versions.numbers()
+    if numbers:
+        print(f"\nVersions ({_mb(s.bytes)})")
+    for n in reversed(numbers):
+        info = read_json(kb.versions.folder / str(n) / "info.json")
+        print(f"  {n:<4} {info.get('published_at', '')[:16].replace('T', ' ')}  {info.get('documents', '?')} documents  "
+              f"{info.get('reason', '')}{'   <- live' if n == s.version else ''}")
+    if s.attention:
+        print("\nTo look at")
+        print("\n".join(f"  - {a}" for a in s.attention))
 
 
 def status(a) -> int:
@@ -51,6 +86,8 @@ def status(a) -> int:
         print(f"There are no knowledge bases in {settings.home()}.")
     for s in [] if a.json else statuses:
         print(_line(s))
+        if a.knowledge_base and not s.problems:
+            _details(knowledge_base.get(s.id), s)
     return 1 if any(s.problems for s in statuses) else 0
 
 
@@ -91,6 +128,145 @@ def test(a) -> int:
     return 0
 
 
+# ------------------------------------------------------------------ keeping it up to date
+def create(a) -> int:
+    kb = knowledge_base.KnowledgeBase.create(
+        settings.home(), a.knowledge_base, a.title or a.knowledge_base.replace("-", " ").title(),
+        description=a.description, aliases=a.alias,
+        sources=[{"id": "documents", "type": "folder", "label": "Documents", "path": "documents"}])
+    documents = kb.folder / "documents"
+    documents.mkdir(exist_ok=True)
+    print(f"Created {kb.id!r}. Put its documents (PDF, Markdown, or zips of them) in:\n  {documents}\n"
+          f"or add a folder: kb add {kb.id} <folder>\nThen: kb sync {kb.id}")
+    return 0
+
+
+def add(a) -> int:
+    if "://" in a.folder:
+        raise KnowledgeError("online sources are not supported yet", "download the documents and add their folder")
+    kb = knowledge_base.get(a.knowledge_base)
+    with kb.lock():
+        source = source_list.add_folder(kb, Path(a.folder), a.label)
+    print(f"Added source {source['id']!r} to {kb.id!r}. Now run: kb sync {kb.id}")
+    return 0
+
+
+def remove(a) -> int:
+    kb = knowledge_base.get(a.knowledge_base)
+    with kb.lock():
+        source_list.remove(kb, a.source)
+    print(f"Removed source {a.source!r}. Your files are untouched.\n"
+          + (f"Its documents can be found until you run: kb sync {kb.id}" if kb.sources else
+             f"{kb.id!r} has no sources left; its documents can still be found. Add another: kb add {kb.id} <folder>"))
+    return 0
+
+
+class _Progress:
+    """One line that updates itself; silent when the output is not a screen."""
+
+    def __init__(self):
+        self.shown, self.start, self.stage = 0.0, 0.0, ""
+
+    def __call__(self, what: str, done: int, total: int) -> None:
+        now = time.monotonic()
+        if what != self.stage:
+            self.stage, self.start = what, now
+        if not sys.stderr.isatty() or (now - self.shown < 0.2 and done < total):
+            return
+        self.shown = now
+        left = (now - self.start) / done * (total - done)
+        remaining = f", about {left / 60:.0f} min left" if left > 90 else ""
+        unit = {"reading": f"Reading documents {done}/{total}", "embedding": f"Indexing passages {done}/{total}"}
+        print(f"\r{unit.get(what, 'Checking search quality')}{remaining}".ljust(60), end="", file=sys.stderr, flush=True)
+
+    def finish(self) -> None:
+        if self.shown:
+            print("\r" + " " * 60 + "\r", end="", file=sys.stderr, flush=True)
+
+
+_SHOWN = 15
+
+
+def _print_report(r: Report) -> None:
+    for title, names in (("Added", r.added), ("Changed", r.changed), ("Moved", r.moved), ("Removed", r.removed),
+                         ("Copies of documents already there", r.duplicates), ("Could not be read", r.failed),
+                         ("Skipped: not PDF or Markdown", r.unsupported), ("Note", r.warnings)):
+        if names:
+            print(f"{title} ({len(names)})")
+            print("\n".join(f"  {n}" for n in names[:_SHOWN]))
+            if len(names) > _SHOWN:
+                print(f"  ... and {len(names) - _SHOWN} more")
+    changed = any((r.added, r.changed, r.moved, r.removed, r.duplicates))
+    if r.preview:
+        print("This is what a sync would do. Nothing was changed." if changed else "A sync would change nothing.")
+    elif r.published:
+        cost = f"{r.embedded} passages indexed, {r.reused} reused, " if r.embedded or r.reused else ""
+        print(f"{r.knowledge_base} is now at version {r.version}: {r.documents} documents, {r.passages} passages "
+              f"({cost}{r.seconds:.1f} s)")
+        if r.quality is not None:
+            was = f" (was {r.quality_before:.0%})" if r.quality_before is not None else ""
+            print(f"Search quality: {r.quality:.0%} of test questions answered in the top 5{was}")
+        if r.versions_removed:
+            print(f"Old versions removed: {', '.join(map(str, r.versions_removed))}")
+        if r.versions_in_use:
+            print(f"Still in use, removed next time: {', '.join(map(str, r.versions_in_use))}")
+    elif r.version is None:
+        print("There is nothing to index yet.")
+    else:
+        state = "has nothing new" if r.unreachable or r.failed or r.warnings else "is up to date"
+        print(f"{r.knowledge_base} {state}: version {r.version}, {r.documents} documents ({r.seconds:.1f} s)")
+
+
+def sync(a) -> int:
+    progress = _Progress()
+    try:
+        r = run_sync(_choose(a.knowledge_base), Embedder(), preview=a.preview, accept_removals=a.accept_removals,
+                     accept_lower_quality=a.accept_lower_quality, rebuild=a.rebuild, progress=progress)
+    finally:
+        progress.finish()
+    if a.json:
+        _json(r.as_dict())
+    else:
+        _print_report(r)
+    return 1 if r.unreachable else 0
+
+
+def rollback(a) -> int:
+    kb = knowledge_base.get(a.knowledge_base)
+    with kb.lock():
+        if a.to is None:
+            lineage = kb.versions.lineage()
+            if len(lineage) < 2:
+                raise KnowledgeError(f"{kb.id!r} has no earlier version")
+        target = a.to if a.to is not None else lineage[1]
+        con = store.open_readonly(kb.versions.folder / str(target) / "index.sqlite")
+        try:
+            store.check_identity(store.read_meta(con), kb.id, kb.uid)
+            if problems := store.problems(con):
+                raise KnowledgeError(f"version {target} cannot be used: {'; '.join(problems)}")
+        finally:
+            con.close()
+        kb.versions.switch_to(target)
+    print(f"{kb.id} is now at version {target}.\n"
+          "Your documents have not changed, so the next sync brings their current content back.")
+    return 0
+
+
+def cleanup(a) -> int:
+    kb = _choose(a.knowledge_base)
+    if a.preview:
+        numbers = kb.versions.removable(kb.keep_versions)
+        print(f"Would remove versions: {', '.join(map(str, numbers))}" if numbers else "There is nothing to remove.")
+        return 0
+    with kb.lock():
+        kb.versions.remove_unfinished()
+        removed, in_use = kb.versions.clean_up(kb.keep_versions)
+    print(f"Removed versions: {', '.join(map(str, removed))}" if removed else "Nothing was removed.")
+    if in_use:
+        print(f"Still in use, removed next time: {', '.join(map(str, in_use))}")
+    return 0
+
+
 def doctor(a) -> int:
     print(f"engine            {__version__}, Python {sys.version.split()[0]}")
     print(f"knowledge bases   {settings.home()}")
@@ -116,16 +292,47 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--version", action="version", version=f"kb {__version__}")
     commands = p.add_subparsers(dest="command", required=True, metavar="command")
 
-    def add(name, function, text):
+    def command(name, function, text):
         c = commands.add_parser(name, help=text, description=text)
         c.set_defaults(run=function)
         return c
 
-    c = add("status", status, "Show the knowledge bases and whether they are healthy.")
+    c = command("create", create, "Create a knowledge base.")
+    c.add_argument("knowledge_base", help="a short name, such as my-product")
+    c.add_argument("--title", help="the name people use")
+    c.add_argument("--description", default="", help="what it covers; helps an assistant choose it")
+    c.add_argument("--alias", action="append", default=[], help="another name for the product (may be repeated)")
+
+    c = command("add", add, "Add a folder of documents to a knowledge base.")
+    c.add_argument("knowledge_base")
+    c.add_argument("folder")
+    c.add_argument("--label", help="a name for it")
+
+    c = command("remove", remove, "Remove a source from a knowledge base. Files are not deleted.")
+    c.add_argument("knowledge_base")
+    c.add_argument("source", help="as shown by: kb status <knowledge base>")
+
+    c = command("sync", sync, "Bring a knowledge base up to date with its sources.")
+    c.add_argument("knowledge_base", nargs="?")
+    c.add_argument("--preview", action="store_true", help="show what would change, and change nothing")
+    c.add_argument("--accept-removals", action="store_true", help="go on although many documents would be removed")
+    c.add_argument("--accept-lower-quality", action="store_true", help="go on although search quality would drop")
+    c.add_argument("--rebuild", action="store_true", help="read and index everything again (slow; rarely needed)")
+    c.add_argument("--json", action="store_true", help="machine-readable output")
+
+    c = command("rollback", rollback, "Go back to the previous version of a knowledge base.")
+    c.add_argument("knowledge_base")
+    c.add_argument("--to", type=int, metavar="VERSION", help="go to this version instead")
+
+    c = command("cleanup", cleanup, "Remove old versions. Every sync does this too.")
+    c.add_argument("knowledge_base", nargs="?")
+    c.add_argument("--preview", action="store_true", help="show what would be removed")
+
+    c = command("status", status, "Show the knowledge bases and whether they are healthy.")
     c.add_argument("knowledge_base", nargs="?")
     c.add_argument("--json", action="store_true", help="machine-readable output")
 
-    c = add("search", search, "Search a knowledge base.")
+    c = command("search", search, "Search a knowledge base.")
     c.add_argument("question")
     c.add_argument("--in", dest="kb", metavar="KB", help="knowledge base (needed when there is more than one)")
     c.add_argument("-k", type=int, default=5, help="number of results (default 5)")
@@ -135,16 +342,16 @@ def _parser() -> argparse.ArgumentParser:
     c.add_argument("--max-tokens", type=int, default=2500, help="output limit (default 2500)")
     c.add_argument("--json", action="store_true", help="machine-readable output")
 
-    c = add("read", read, "Show a passage by its reference.")
+    c = command("read", read, "Show a passage by its reference.")
     c.add_argument("reference", help="from search results, after 'ref='")
     c.add_argument("--neighbors", type=int, default=0, help="also show this many passages before and after")
     c.add_argument("--json", action="store_true", help="machine-readable output")
 
-    c = add("test", test, "Measure retrieval quality with the knowledge base's own questions.")
+    c = command("test", test, "Measure retrieval quality with the knowledge base's own questions.")
     c.add_argument("knowledge_base", nargs="?")
     c.add_argument("--json", action="store_true", help="machine-readable output")
 
-    add("doctor", doctor, "Check the installation and every knowledge base thoroughly.")
+    command("doctor", doctor, "Check the installation and every knowledge base thoroughly.")
     return p
 
 
@@ -157,6 +364,9 @@ def main(argv: list[str] | None = None) -> int:
     except KnowledgeError as e:
         print(f"error: {e}" + (f"\n{e.hint}" if e.hint else ""), file=sys.stderr)
         return 1
+    except KeyboardInterrupt:
+        print("\nStopped. The knowledge base is as it was; finished work is reused next time.", file=sys.stderr)
+        return 130
 
 
 if __name__ == "__main__":

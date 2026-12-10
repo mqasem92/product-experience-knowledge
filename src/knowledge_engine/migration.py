@@ -51,8 +51,8 @@ def _copy(old: sqlite3.Connection, new: sqlite3.Connection, source: dict) -> Non
         new.execute("INSERT INTO documents(id, key, source_id, title, name, media_type, pages, content_sha256, retrieved_at) "
                     "VALUES (?, ?, ?, ?, ?, 'application/pdf', ?, ?, ?)",
                     (d["id"], key, source["id"], d["title"], d["filename"], d["pages"], d["sha256"], d["indexed_at"]))
-        new.executemany("INSERT INTO document_locations(document_id, location, collection) VALUES (?, ?, ?)",
-                        [tuple(r) for r in old.execute("SELECT doc_id, path, collection FROM files WHERE doc_id = ?", (d["id"],))])
+        new.executemany("INSERT INTO document_locations(document_id, location, collection, source_id) VALUES (?, ?, ?, ?)",
+                        [(*r, source["id"]) for r in old.execute("SELECT doc_id, path, collection FROM files WHERE doc_id = ?", (d["id"],))])
         chunks = old.execute("SELECT * FROM chunks WHERE doc_id = ? ORDER BY ord", (d["id"],)).fetchall()
         for c, passage_key in zip(chunks, references.passage_keys(key, (c["text"] for c in chunks))):
             new.execute("INSERT INTO passages(id, key, document_id, ord, title, section, text, page_start, page_end) "

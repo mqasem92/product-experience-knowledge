@@ -45,11 +45,11 @@ def load_questions(path: Path) -> list[Question]:
     return questions
 
 
-def run(searcher: Searcher, questions: list[Question]) -> dict:
+def run(searcher: Searcher, questions: list[Question], modes: tuple[str, ...] = MODES) -> dict:
     """{mode: {"hit@1", "hit@5", "hit@10", "mrr", "median_ms", "missed": [question, ...]}}"""
     searcher.search("warm up")
     results = {}
-    for mode in MODES:
+    for mode in modes:
         ranks, times = [], []
         for q in questions:
             start = time.perf_counter()
