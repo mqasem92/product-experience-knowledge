@@ -6,10 +6,13 @@ from knowledge_engine.lifecycle import knowledge_base
 from knowledge_engine.retrieval.search import Searcher
 
 pytestmark = pytest.mark.acceptance
+GROUPED = {"informatica"}  # limits per group of questions, in its own acceptance test
 
 
 @pytest.mark.parametrize("kb_id", knowledge_base.ids())
 def test_search_quality(kb_id):
+    if kb_id in GROUPED:
+        pytest.skip(f"{kb_id} has limits per group of questions in its own acceptance test")
     kb = knowledge_base.get(kb_id)
     if kb.versions.current() is None or not kb.questions.is_file():
         pytest.skip(f"{kb_id} has no index or no test questions here")

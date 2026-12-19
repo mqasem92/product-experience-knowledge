@@ -6,7 +6,7 @@ bases, and works offline. What is tested and what does not work: [platforms](KNO
 | What | How it gets to the other computer |
 |---|---|
 | Engine, documentation, test questions | Git |
-| Knowledge bases | Packages: one file per product (Informatica 13 MB, MuleSoft 46 MB) |
+| Knowledge bases | Packages: one file per product (Informatica 51 MB, MuleSoft 46 MB) |
 | PDFs and downloaded web pages | Not needed for searching |
 
 **One rule: each knowledge base is synced on one computer only.** Today that is Windows, for both. The Mac gets packages.
@@ -43,7 +43,7 @@ uv run --no-sync kb fetch-model
 **4. Install the knowledge bases**, then check them:
 
 ```
-uv run --no-sync kb install ~/Downloads/informatica-v3.kb.zip
+uv run --no-sync kb install ~/Downloads/informatica-v4.kb.zip
 uv run --no-sync kb install ~/Downloads/mulesoft-v2.kb.zip
 uv run --no-sync kb doctor
 uv run --no-sync kb test informatica

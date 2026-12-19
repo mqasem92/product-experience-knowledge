@@ -161,9 +161,12 @@ It looks at the disk on every call, so a sync, a rollback or a new knowledge bas
 index is opened on first use. If one knowledge base is damaged, the others keep working.
 
 **Low relevance.** If the best passage is less similar to the question than `relevance_cutoff` (default 0.65; set in
-`kb.json`), the results carry a warning. Informatica and MuleSoft use 0.7. To calibrate: add questions the documentation cannot
+`kb.json`), the results carry a warning. MuleSoft uses 0.7. Informatica uses 0.72 since its corpus grew: chosen on one
+set of questions and confirmed on questions written afterwards (warned about 13 of 31 close but off-topic questions instead
+of 8, with 2 wrong warnings in 164). To calibrate: add questions the documentation cannot
 answer to `evaluation.jsonl`, with an empty `expect`, and compare with `kb test`. A question whose exact name, such as
-`MY_SETTING`, is in the results is never warned about.
+`MY_SETTING`, is in the results is never warned about. Questions may also record an `area`, and expected passages a `why`,
+for people reading the results; `kb test` does not use them.
 
 The **MCP server** and the **`kb` command** (`interfaces/`) are two thin ways into the same code, and give the same
 results. The MCP server has no dependencies of its own, reads only, and never uses the network.

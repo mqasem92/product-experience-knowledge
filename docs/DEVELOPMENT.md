@@ -46,6 +46,27 @@ Web sources are tested against a small site on this computer; no test needs the 
 results frozen before the conversion, and are skipped where its index is missing. Once a sync publishes a newer version,
 the exact comparison is skipped too, and the quality test remains.
 
+### Informatica acceptance limits
+
+Informatica's test questions each record an `area`, and `tests/acceptance/test_informatica_baseline.py` sets limits per
+group. Consumers read the top 5 passages, so answerable groups are judged on the top 5. A limit guards against a real
+loss, not against noise: one question is worth 1 point in the first group and 3 to 5 in the smaller ones.
+
+| Group | Areas | Limit | Measured 2026-12-19, version 4 | Why this limit |
+|---|---|---|---|---|
+| Original | `original` (79) | top 5 ≥ 91% | 92% | Decided: version 4 reaches 92% once the expected answers are corrected |
+| New areas | connectors, application integration, API Center, B2B, PowerCenter modernization, data quality, profiling, validation, Business 360, catalog (38) | top 5 ≥ 80% | 84% | About one standard error (6 points) below the measurement |
+| Two products, one search | `cross-service`, `cross-vendor` (31) | top 5 ≥ 60% | 68% | A guard against getting worse. The goal is 80% (B-22) |
+| Parts of multi-search questions | `multi-search` (16) | top 5 ≥ 70% | 81% | A guard; each part is a search of its own |
+| Off-topic | `off-topic` (16) | warned ≥ 90% | 100% | Unrelated questions must keep getting the hint |
+| Close to the products | `near-miss` (49) | warned ≥ 40% | 51% | About one standard error below; the hint cannot tell similar products apart (KI-11) |
+| Wrong warnings | all answerable (164) | ≤ 2% | 1.2% | A wrong hint can make an assistant refuse a right answer |
+
+A **multi-search** question is stored as its parts, with the same `case`; the first part holds the whole question in
+`case_question`. Parts about another product are in that knowledge base's own `evaluation.jsonl`. Off-topic questions
+written after the cutoff was chosen carry `"set": "fresh-2026-12-19"`. Other knowledge bases have one limit for all
+questions, in `test_search_quality.py`.
+
 **Close Claude Code before `uv sync`, or before the first `uv run` after the version changes.** On Windows, uv cannot
 replace programs in use. Without closing it: `uv run --no-sync python -m pytest`.
 

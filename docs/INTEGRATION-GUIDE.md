@@ -20,7 +20,7 @@ Everything here is available and tested, except where marked *planned*.
 | Part | What it is | Changes |
 |---|---|---|
 | **Engine** | The program. Contains nothing about any product. About 170 MB with Python packages and model | Rarely |
-| **Knowledge package** | One product, in one file, such as `informatica-v3.kb.zip`. Data only, no program | With the documentation |
+| **Knowledge package** | One product, in one file, such as `informatica-v4.kb.zip`. Data only, no program | With the documentation |
 | **Knowledge bases folder** | Where a project's packages are installed. One subfolder per product. Named by `KB_HOME` | By installing packages |
 | **MCP server** | `product-knowledge`. Lets an assistant search all products in that folder | |
 
@@ -60,7 +60,7 @@ uv run --no-sync kb fetch-model
 
 ```powershell
 $env:KB_HOME = "C:/my-project/knowledge"
-uv run --no-sync kb install C:/packages/informatica-v3.kb.zip
+uv run --no-sync kb install C:/packages/informatica-v4.kb.zip
 uv run --no-sync kb install C:/packages/mulesoft-v2.kb.zip
 uv run --no-sync kb doctor
 ```
@@ -127,6 +127,14 @@ documentation does not cover it.
 ```
 
 A project for several products, such as the Builder, keeps the id of each in its own data and passes it on.
+
+*Available.* **A question with several parts gets one search per part.** Measured on Informatica in December 2026, a
+question such as "write a data quality rule and offer it as an API" found every part in 1 of 10 cases when asked as a
+whole, and in 7 of 10 when each part was searched on its own. A project's instructions can say so:
+
+```
+If a question combines several tasks, services or products, search once for each, naming the product each time.
+```
 
 **Results are text for an assistant to read. Do not parse them**; a program uses [commands](#use-from-a-program).
 

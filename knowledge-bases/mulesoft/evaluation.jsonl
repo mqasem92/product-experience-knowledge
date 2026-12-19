@@ -44,3 +44,7 @@
 {"question": "Configure a Power BI dataset refresh", "type": "unrelated", "expect": []}
 {"question": "Informatica Secure Agent proxy configuration", "type": "unrelated", "expect": []}
 {"question": "Kubernetes pod disruption budget for Jenkins", "type": "unrelated", "expect": []}
+{"area": "multi-search", "case": "X1", "type": "concept", "question": "create a connected app with client credentials in Anypoint Platform", "expect": [{"document": "access-management/creating-connected-apps-dev"}, {"document": "access-management/connected-apps-overview"}, {"document": "access-management/connected-apps-org-admin"}]}
+{"area": "multi-search", "case": "X2", "type": "concept", "question": "configure the rate limiting policy for an API", "expect": [{"document": "gateway/latest/policies-included-rate-limiting"}, {"document": "mule-gateway/policies-included-rate-limiting"}]}
+{"area": "multi-search", "case": "X3", "type": "concept", "question": "difference between On Error Continue and On Error Propagate scopes", "expect": [{"document": "mule-runtime/latest/on-error-scope-concept"}, {"document": "mule-runtime/latest/error-handling"}]}
+{"area": "multi-search", "case": "X4", "type": "concept", "question": "store client secrets as hashes in the API gateway", "expect": [{"document": "api-manager/latest/hash-client-credentials"}, {"document": "mule-gateway/hash-client-credentials"}]}

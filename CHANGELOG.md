@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased
+
+- Informatica, version 4: 650 more guides, 707 in all (36,606 passages). New: data integration connectors,
+  PowerCenter modernization, data validation, application integration, API Center, B2B Gateway, recipes, data profiling
+  and data quality, Business 360 Console. Its description and aliases (IICS, CDI, CAI) say so. Package:
+  `informatica-v4.kb.zip`, 51 MB.
+- 17 April 2023 guides of the Data Integration Free & PayGo doc set were left out, in `knowledge-bases/informatica/excluded/`:
+  they are older copies of current guides and outranked them (KI-18).
+- Search quality on the test questions: 90% in the top 5 (was 92%), see KI-19.
+- Informatica test questions: 52 new (38 for the new areas, 6 combining two products, 8 off-topic but close, such as
+  MuleSoft and Apigee), 151 in all. Each records its `area`. Expected passages also accept the same text in another
+  guide, and 4 questions accept a reviewed further answer, with the reason in `why`.
+- Then 87 more: 31 joining two Informatica services or two vendors in one search, 10 questions needing several searches
+  (stored as parts; 4 also have a part in MuleSoft's test questions), and 37 off-topic questions written to check the
+  relevance cutoff. 229 Informatica test questions in all, each with its group in `area`.
+- Informatica acceptance limits per group of questions instead of one for all; reasons in DEVELOPMENT.md.
+- Informatica's "low relevance" cutoff is 0.72 (was 0.7), confirmed on questions written after it was chosen.
+- Integration guide: a question with several parts gets one search per part.
+- Known: Informatica searches take about 25 ms longer with version 4, and the speed acceptance test fails on a busy
+  computer (KI-21).
+
 ## 1.0.0 (2026-12-11): Phase 6, first release
 
 - Runs on Macs with Apple silicon. New guide: using Windows and a Mac.

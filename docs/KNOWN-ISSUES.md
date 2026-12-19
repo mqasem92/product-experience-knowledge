@@ -17,6 +17,10 @@ What does not work well today. What is to be done about it, and other future wor
 | KI-15 | Checking a large site for changes takes minutes even if nothing changed (MuleSoft: 5), because every guide is asked about | By design: polite, and seldom needed |
 | KI-16 | Text in pictures and diagrams is not read | Not planned |
 | KI-17 | Connector reference pages repeat the same parameter tables, so some results look alike (15% of MuleSoft's passages) | [B-17](BACKLOG.md) |
+| KI-18 | A folder source reads every file in it; there is no way to leave some out. An old copy of a guide under another name is not recognized as an old edition, and can outrank the current one. Such files must be moved out of `documents/` by hand: for Informatica, 17 `SDI_April2023_*` guides are in `excluded/` | [B-19](BACKLOG.md) |
+| KI-19 | Since 650 Informatica guides were added on 2026-12-19, other guides rank first more often: the first 79 test questions answer 67% first and 92% in the top 5 (version 3: 70% and 94%). Genuine losses come from guides about neighbouring products (Supplier 360 and its SAP extension, catalog administration and the access handbook) | [B-22](BACKLOG.md) |
+| KI-21 | Informatica searches are slower since version 4 has 3.9 times as many passages: keyword search takes about 37 ms instead of 11. The speed acceptance test (median under 60 ms) passes on an idle computer (whole search about 30 ms) but fails on a busy one: 83 to 90 ms on 2026-12-19, when version 3 also took 46 to 57 ms | [B-24](BACKLOG.md) |
+| KI-20 | A question that joins two Informatica services or two vendors, asked in one search, often finds the guide of only one of them: 68% in the top 5 (31 questions), and sibling recipes get confused (Dynamics to ServiceNow, or the reverse). Asked as one search, a question with several parts found all of them in 1 of 10 cases; one search per part, 7 of 10 | [B-22](BACKLOG.md); consumers: one search per part ([integration guide](INTEGRATION-GUIDE.md)) |
 
 Resolved with the first engine in Phase 3: KI-2 to KI-5.
 

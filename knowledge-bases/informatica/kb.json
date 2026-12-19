@@ -3,11 +3,14 @@
   "id": "informatica",
   "uid": "ae9b53cd-5930-4bc5-aa42-2ef2333676ba",
   "title": "Informatica",
-  "description": "Official Informatica Intelligent Data Management Cloud (IDMC) guides: data integration, data ingestion and replication, data governance and catalog, data marketplace, master data management (Customer, Product, Supplier and Reference 360), administration and monitoring.",
+  "description": "Official Informatica Intelligent Data Management Cloud (IDMC) guides: data integration and its connectors, PowerCenter modernization, data ingestion and replication, data validation, application integration, API Center, B2B Gateway and recipes, data governance and catalog, data profiling and data quality, data marketplace, master data management (Business 360 Console; Customer, Product, Supplier and Reference 360), administration and monitoring.",
   "aliases": [
     "IDMC",
     "Intelligent Data Management Cloud",
     "Informatica Cloud",
+    "IICS",
+    "CDI",
+    "CAI",
     "CDGC",
     "Customer 360",
     "Product 360",
@@ -27,5 +30,5 @@
       "remove_title_prefix": "Informatica"
     }
   },
-  "relevance_cutoff": 0.7
+  "relevance_cutoff": 0.72
 }

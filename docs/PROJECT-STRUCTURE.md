@@ -26,6 +26,7 @@ knowledge-bases/<name>/
   evaluation.jsonl      test questions (optional)                        [Git]
   documents/            the documents themselves                         back this up
   downloads/            kept pages of web sources; may be deleted
+  excluded/             documents set aside on purpose, not read (optional) back this up
   versions/<n>/         index versions                                   back this up
   current.json          which version is live                            back this up
   sync-state.json       what the last sync learned; may be deleted
@@ -33,7 +34,8 @@ knowledge-bases/<name>/
 
 `kb create` makes this layout. One with only web sources has `downloads/` instead of `documents/`. One
 installed from a package has the same, without `documents/` and `evaluation.jsonl`. A source may also be a folder elsewhere on the computer. Informatica additionally has
-`passage-id-map.json` [Git]: the passage numbers of the first engine and what they are now.
+`passage-id-map.json` [Git]: the passage numbers of the first engine and what they are now, and `excluded/`: 17 April
+2023 guides of the Data Integration Free & PayGo doc set, older copies of current guides (KI-18).
 
 ## Transitional
 

@@ -127,10 +127,10 @@ To use a knowledge base on another computer or in another project, make a **pack
 uv run --no-sync kb export informatica
 ```
 
-This writes `dist/informatica-v3.kb.zip` (13 MB). On the other computer, where the engine is installed:
+This writes `dist/informatica-v4.kb.zip` (51 MB). On the other computer, where the engine is installed:
 
 ```
-uv run --no-sync kb install informatica-v3.kb.zip
+uv run --no-sync kb install informatica-v4.kb.zip
 ```
 
 Install a newer package the same way to update, also while Claude Code is open. `kb rollback` goes back.

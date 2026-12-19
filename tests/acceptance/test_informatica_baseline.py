@@ -83,13 +83,41 @@ def test_new_parser_gives_the_same_passages(searcher):
                        [tuple(r) for r in rows], item.location
 
 
+# Acceptance limits per group of test questions (`area` in evaluation.jsonl). Consumers read the top 5 passages, so
+# answerable groups are judged on top 5. Why each limit is what it is: docs/DEVELOPMENT.md, "Informatica acceptance limits".
+NEW_AREAS = {"application-integration", "api-center", "b2b", "powercenter-modernization", "connectors", "data-quality",
+             "data-profiling", "data-validation", "business-360", "catalog"}
+TOP5 = {  # group: (areas, minimum share in the top 5)
+    "original": ({"original"}, 0.91),
+    "new areas": (NEW_AREAS, 0.80),
+    "two products, one search": ({"cross-service", "cross-vendor"}, 0.60),
+    "parts of multi-search questions": ({"multi-search"}, 0.70),
+}
+WARNED = {"off-topic": 0.90, "near-miss": 0.40}  # share of unanswerable questions that get the "low relevance" hint
+WRONGLY_WARNED = 0.02  # of all answerable questions
+
+
+def _grouped_questions(kb):
+    rows = [json.loads(line) for line in kb.questions.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return [(r.get("area", "original"), benchmark.Question(r["question"], r["expect"], r.get("type", ""))) for r in rows]
+
+
 def test_quality_and_relevance_warnings(searcher):
-    questions = benchmark.load_questions(searcher.kb.questions)
-    assert benchmark.run(searcher, questions, ("hybrid",))["hybrid"]["hit@5"] >= 0.91
-    warned = benchmark.warnings(searcher, questions)
-    answerable = sum(1 for q in questions if q.expect)
-    assert len(warned["wrongly_warned"]) <= 0.05 * answerable
-    assert len(warned["warned"]) >= 0.8 * (len(questions) - answerable)
+    questions = _grouped_questions(searcher.kb)
+    known = set().union(*(areas for areas, _ in TOP5.values())) | set(WARNED)
+    assert {area for area, _ in questions} <= known, "a test question has an unknown area"
+    for name, (areas, minimum) in TOP5.items():
+        group = [q for area, q in questions if area in areas and q.expect]
+        assert group, name
+        hit5 = benchmark.run(searcher, group, ("hybrid",))["hybrid"]["hit@5"]
+        assert hit5 >= minimum, f"{name}: {hit5:.0%} in the top 5, at least {minimum:.0%} needed"
+    for area, minimum in WARNED.items():
+        group = [q for a, q in questions if a == area]
+        warned = len(benchmark.warnings(searcher, group)["warned"])
+        assert warned >= minimum * len(group), f"{area}: warned about {warned} of {len(group)}"
+    answerable = [q for _, q in questions if q.expect]
+    wrong = benchmark.warnings(searcher, answerable)["wrongly_warned"]
+    assert len(wrong) <= WRONGLY_WARNED * len(answerable), wrong
 
 
 def test_speed(kb):

@@ -7,7 +7,7 @@ One engine serves any number of **knowledge bases**, one per product. Today:
 
 | Knowledge base | From | Documents |
 |---|---|---|
-| Informatica | PDF guides | 57 |
+| Informatica | PDF guides | 707 |
 | MuleSoft | docs.mulesoft.com | 4,140 |
 
 ## Quick start
